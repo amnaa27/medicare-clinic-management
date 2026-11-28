@@ -1,0 +1,74 @@
+@model MediCare.Data.Entities.Doctor
+@using MediCare.Data.Entities
+@{ ViewData["Title"] = "Book appointment"; }
+
+<partial name="_PageHead" model='new string[] { "Book with " + Model.User!.FullName, Model.Specialization!.Name + " - " + Model.City + " - " + Model.ConsultationFee + " EGP" }' />
+
+<div class="row">
+    <div class="col-lg-8 mb-3">
+        <div class="card p-3">
+            <p class="text-muted mb-2">Green times are free. Click one to choose it.</p>
+            <div id="calendar"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h4>Your booking</h4>
+            <form asp-action="Book" method="post">
+                <input type="hidden" name="doctorId" value="@Model.Id" />
+                <input type="hidden" name="slot" id="slotInput" />
+
+                <p>Selected time: <strong id="chosenText">none yet</strong></p>
+
+                <div class="mb-3">
+                    <label class="form-label" for="type">Visit type</label>
+                    <select name="type" id="type" class="form-select">
+                        <option value="CheckUp">Check-up</option>
+                        <option value="FollowUp">Follow-up</option>
+                        <option value="Consultation">Consultation</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="notes">Notes (optional)</label>
+                    <textarea name="notes" id="notes" class="form-control" rows="2"></textarea>
+                </div>
+                <button class="btn btn-gold w-100">Confirm booking</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
+    <script>
+        var doctorId = @Model.Id;
+        var lastEl = null;
+
+        var calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+            initialView: "timeGridWeek",
+            height: "auto",
+            allDaySlot: false,
+            defaultTimedEventDuration: "00:30:00",
+            slotDuration: "00:30:00",
+            slotMinTime: "08:00:00",
+            slotMaxTime: "20:00:00",
+            validRange: { start: new Date() },
+            headerToolbar: { left: "prev,next today", center: "title", right: "timeGridWeek,listWeek" },
+            events: function (info, success, failure) {
+                fetch("/Appointments/FreeSlots?doctorId=" + doctorId + "&start=" + info.startStr.substring(0, 10) + "&end=" + info.endStr.substring(0, 10))
+                    .then(function (r) { return r.json(); })
+                    .then(success)
+                    .catch(failure);
+            },
+            eventClassNames: function () { return ["free-slot"]; },
+            eventClick: function (info) {
+                document.getElementById("slotInput").value = info.event.extendedProps.slot;
+                document.getElementById("chosenText").innerText = info.event.start.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+                if (lastEl) lastEl.classList.remove("chosen");
+                info.el.classList.add("chosen");
+                lastEl = info.el;
+            }
+        });
+        calendar.render();
+    </script>
+}

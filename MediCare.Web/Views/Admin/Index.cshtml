@@ -1,0 +1,31 @@
+@model List<MediCare.Data.Entities.Appointment>
+@using MediCare.Services
+@{
+    ViewData["Title"] = "Overview";
+    var counts = (Dictionary<string, int>)ViewBag.Counts;
+    var report = (ReportData)ViewBag.Report;
+}
+
+<partial name="_PageHead" model='new string[] { "Admin overview", "Clinic at a glance" }' />
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Appointments</div><h3>@counts["Appointments"]</h3><span class="pill">@counts["PendingAppointments"] pending</span></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Active doctors</div><h3>@counts["Doctors"]</h3><span class="pill">@counts["PendingDoctors"] waiting approval</span></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Patients</div><h3>@counts["Patients"]</h3></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Revenue</div><h3>EGP @report.TotalRevenue.ToString("N0")</h3></div></div>
+</div>
+
+<div class="card p-4">
+    <h4>Latest appointments</h4>
+    @foreach (var a in Model)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@a.Patient!.User!.FullName with @a.Doctor!.User!.FullName</div>
+                <div class="sub">@a.Start.ToString("ddd d MMM, HH:mm")</div>
+            </div>
+            <span class="pill">@a.Status</span>
+        </div>
+    }
+    <div class="mt-3"><a class="btn btn-sm btn-navy" asp-action="Appointments">All appointments</a></div>
+</div>

@@ -1,0 +1,114 @@
+@using MediCare.Data.Entities
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@{
+    var loggedIn = User.Identity != null && User.Identity.IsAuthenticated;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string Active(string c, string a = "")
+    {
+        if (controller != c) return "";
+        if (a != "" && action != a) return "";
+        return "active";
+    }
+}
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    @if (loggedIn)
+    {
+        <nav class="sidebar no-print" aria-label="Main menu">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-logo">+</span><span class="brand-name">MediCare</span>
+            </a>
+
+            @if (User.IsInRole(Roles.Doctor))
+            {
+                <a class="side-link @Active("DoctorPanel", "Index")" asp-controller="DoctorPanel" asp-action="Index">Schedule</a>
+                <a class="side-link @Active("DoctorPanel", "Calendar")" asp-controller="DoctorPanel" asp-action="Calendar">Calendar</a>
+                <a class="side-link @Active("DoctorPanel", "Requests")" asp-controller="DoctorPanel" asp-action="Requests">Requests</a>
+                <a class="side-link @Active("DoctorPanel", "Patients")" asp-controller="DoctorPanel" asp-action="Patients">Patients</a>
+                <a class="side-link @(Active("DoctorPanel", "Records") + Active("DoctorPanel", "NewRecord"))" asp-controller="DoctorPanel" asp-action="Records">Medical records</a>
+                <a class="side-link @(Active("DoctorPanel", "Prescriptions") + Active("DoctorPanel", "NewPrescription"))" asp-controller="DoctorPanel" asp-action="Prescriptions">Prescriptions</a>
+                <a class="side-link @Active("DoctorPanel", "WorkingHours")" asp-controller="DoctorPanel" asp-action="WorkingHours">Working hours</a>
+                <a class="side-link @Active("Notifications")" asp-controller="Notifications" asp-action="Index">Notifications</a>
+            }
+            else if (User.IsInRole(Roles.Admin))
+            {
+                <a class="side-link @Active("Admin", "Index")" asp-controller="Admin" asp-action="Index">Overview</a>
+                <a class="side-link @(Active("Admin", "Doctors") + Active("Admin", "EditDoctor"))" asp-controller="Admin" asp-action="Doctors">Doctors</a>
+                <a class="side-link @Active("Admin", "Patients")" asp-controller="Admin" asp-action="Patients">Patients</a>
+                <a class="side-link @Active("Admin", "Appointments")" asp-controller="Admin" asp-action="Appointments">Appointments</a>
+                <a class="side-link @Active("Admin", "Reports")" asp-controller="Admin" asp-action="Reports">Reports</a>
+                <a class="side-link @Active("Admin", "Specializations")" asp-controller="Admin" asp-action="Specializations">Specializations</a>
+                <a class="side-link @Active("Admin", "Settings")" asp-controller="Admin" asp-action="Settings">Clinic settings</a>
+            }
+            else
+            {
+                <a class="side-link @Active("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+                <a class="side-link @Active("Doctors")" asp-controller="Doctors" asp-action="Index">Find doctors</a>
+                <a class="side-link @Active("Appointments")" asp-controller="Appointments" asp-action="Index">My appointments</a>
+                <a class="side-link @Active("Records")" asp-controller="Records" asp-action="Index">Medical records</a>
+                <a class="side-link @Active("Prescriptions")" asp-controller="Prescriptions" asp-action="Index">Prescriptions</a>
+                <a class="side-link @Active("Notifications")" asp-controller="Notifications" asp-action="Index">Notifications</a>
+                <a class="side-link @Active("Profile")" asp-controller="Profile" asp-action="Index">Profile</a>
+            }
+
+            <div class="side-user">
+                <div class="avatar">@User.Identity!.Name!.Substring(0, 1).ToUpper()</div>
+                <div>
+                    <div>@User.Identity.Name</div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="btn btn-link p-0 text-warning" style="font-size: 13px">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    }
+    else
+    {
+        <div class="topbar-public no-print">
+            <a class="brand m-0" asp-controller="Home" asp-action="Index">
+                <span class="brand-logo">+</span><span class="brand-name">MediCare</span>
+            </a>
+            <div>
+                <a class="btn btn-sm btn-outline-light me-2" asp-controller="Doctors" asp-action="Index">Find doctors</a>
+                <a class="btn btn-sm btn-gold me-2" asp-controller="Account" asp-action="Login">Login</a>
+                <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Register">Register</a>
+            </div>
+        </div>
+    }
+
+    <div id="toastBox" class="toast-box" aria-live="polite"></div>
+
+    <main id="main" class="main-area @(loggedIn ? "" : "no-side")">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success" role="status">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+        }
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @if (loggedIn)
+    {
+        <script>startNotifications();</script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

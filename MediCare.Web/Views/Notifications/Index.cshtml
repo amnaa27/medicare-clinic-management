@@ -1,0 +1,18 @@
+@model List<MediCare.Data.Entities.Notification>
+@{ ViewData["Title"] = "Notifications"; }
+
+<partial name="_PageHead" model='new string[] { "Notifications", "Real-time with SignalR, with SMS and email backup" }' />
+
+<div class="card p-4">
+    @if (Model.Count == 0) { <p class="mb-0">No notifications yet.</p> }
+    @foreach (var n in Model)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@n.Title</div>
+                <div class="sub">@n.Message</div>
+            </div>
+            <span class="pill">@n.CreatedAt.ToString("d MMM, HH:mm")</span>
+        </div>
+    }
+</div>

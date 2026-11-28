@@ -1,0 +1,77 @@
+@model List<MediCare.Data.Entities.Doctor>
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Find Doctors";
+    var specs = (List<Specialization>)ViewBag.Specializations;
+    var cities = (List<string>)ViewBag.Cities;
+}
+
+<partial name="_PageHead" model='new string[] { "Find doctors", "Search by specialization, location and availability" }' />
+
+<form method="get" class="card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <label class="visually-hidden" for="name">Doctor name</label>
+            <input id="name" name="name" value="@ViewBag.Name" class="form-control" placeholder="Doctor name" />
+        </div>
+        <div class="col-md-3">
+            <label class="visually-hidden" for="spec">Specialization</label>
+            <select id="spec" name="specializationId" class="form-select">
+                <option value="">All specializations</option>
+                @foreach (var s in specs)
+                {
+                    <option value="@s.Id" selected="@(ViewBag.SpecializationId == s.Id)">@s.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="visually-hidden" for="city">Location</label>
+            <select id="city" name="city" class="form-select">
+                <option value="">All locations</option>
+                @foreach (var c in cities)
+                {
+                    <option value="@c" selected="@(ViewBag.City == c)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="visually-hidden" for="day">Available on</label>
+            <select id="day" name="day" class="form-select">
+                <option value="">Any day</option>
+                @foreach (var d in Enum.GetValues<DayOfWeek>())
+                {
+                    <option value="@((int)d)" selected="@(ViewBag.Day == d)">@d</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-gold w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p>No doctors found.</p>
+}
+
+<div class="row">
+    @foreach (var d in Model)
+    {
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="avatar me-2">@d.User!.FullName.Replace("Dr. ", "").Substring(0, 1)</div>
+                    <div>
+                        <div class="fw-bold">@d.User.FullName</div>
+                        <small class="text-muted">@d.Specialization!.Name &middot; @d.City</small>
+                    </div>
+                </div>
+                <p class="mb-1">Fee: @d.ConsultationFee EGP</p>
+                <p class="small text-muted">Available: @string.Join(", ", d.Availability.OrderBy(a => a.Day).Select(a => a.Day.ToString().Substring(0, 3)))</p>
+                <p class="small text-muted">@d.Bio</p>
+                <div><a class="btn btn-navy btn-sm" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@d.Id">Book appointment</a></div>
+            </div>
+        </div>
+    }
+</div>

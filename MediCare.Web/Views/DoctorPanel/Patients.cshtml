@@ -1,0 +1,21 @@
+@model List<MediCare.Data.Entities.Patient>
+@{ ViewData["Title"] = "Patients"; }
+
+<partial name="_PageHead" model='new string[] { "Patients", "Patients who booked with you" }' />
+
+<div class="card p-4">
+    @if (Model.Count == 0) { <p class="mb-0">No patients yet.</p> }
+    @foreach (var p in Model)
+    {
+        <div class="item-row">
+            <div class="d-flex align-items-center">
+                <div class="avatar me-3">@p.User!.FullName.Substring(0, 1)</div>
+                <div>
+                    <div class="name">@p.User.FullName</div>
+                    <div class="sub">Blood type @p.BloodType &middot; Allergies: @(string.IsNullOrEmpty(p.Allergies) ? "none" : p.Allergies)</div>
+                    <div class="sub">@p.MedicalHistory</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,27 @@
+@model List<MediCare.Data.Entities.Appointment>
+@using MediCare.Data.Entities
+@{ ViewData["Title"] = "All appointments"; }
+
+<partial name="_PageHead" model='new string[] { "All appointments", "Manage every booking" }' />
+
+<div class="card p-4">
+    @foreach (var a in Model)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@a.Patient!.User!.FullName with @a.Doctor!.User!.FullName</div>
+                <div class="sub">@a.Start.ToString("ddd d MMM yyyy, HH:mm") &middot; @a.Type</div>
+            </div>
+            <div>
+                @if (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)
+                {
+                    <form asp-action="CancelAppointment" method="post" class="d-inline" onsubmit="return confirm('Cancel this appointment?')">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <button class="btn btn-sm btn-outline-red">Cancel</button>
+                    </form>
+                }
+                <span class="pill @(a.Status == AppointmentStatus.Confirmed ? "pill-green" : (a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Rejected ? "pill-red" : ""))">@a.Status</span>
+            </div>
+        </div>
+    }
+</div>

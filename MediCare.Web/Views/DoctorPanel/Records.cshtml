@@ -1,0 +1,48 @@
+@model List<MediCare.Data.Entities.MedicalRecord>
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Medical records";
+    var waiting = (List<Appointment>)ViewBag.Appointments;
+}
+
+<partial name="_PageHead" model='new string[] { "Medical records", "Write a record after each visit" }' />
+
+<div class="card p-4 mb-4">
+    <h4>Visits waiting for a record</h4>
+    @if (waiting.Count == 0) { <p class="mb-0">No confirmed visits waiting.</p> }
+    @foreach (var a in waiting)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@a.Patient!.User!.FullName</div>
+                <div class="sub">@a.Start.ToString("ddd d MMM, HH:mm")</div>
+            </div>
+            <a class="btn btn-sm btn-gold" asp-action="NewRecord" asp-route-appointmentId="@a.Id">New record</a>
+        </div>
+    }
+</div>
+
+<div class="card p-4">
+    <h4>My records</h4>
+    @if (Model.Count == 0) { <p class="mb-0">No records yet.</p> }
+    @foreach (var r in Model)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@r.Patient!.User!.FullName - @r.Diagnosis</div>
+                <div class="sub">@r.CreatedAt.ToString("d MMM yyyy") &middot; @r.Symptoms</div>
+                @foreach (var d in r.Documents)
+                {
+                    <a class="small me-2" asp-controller="Records" asp-action="Download" asp-route-id="@d.Id">&#11015; @d.FileName</a>
+                }
+            </div>
+            <div>
+                @foreach (var p in r.Prescriptions)
+                {
+                    <a class="pill text-decoration-none" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@p.Id">Prescription</a>
+                }
+                <a class="btn btn-sm btn-outline-secondary" asp-action="NewPrescription" asp-route-recordId="@r.Id">+ Prescription</a>
+            </div>
+        </div>
+    }
+</div>

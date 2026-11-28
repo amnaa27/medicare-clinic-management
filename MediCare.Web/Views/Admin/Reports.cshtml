@@ -1,0 +1,72 @@
+@model MediCare.Services.ReportData
+@using System.Text.Json
+@{ ViewData["Title"] = "Reports"; }
+
+<div class="page-head">
+    <div>
+        <h2>Reports and analytics</h2>
+        <p>Chart.js &middot; @DateTime.Today.ToString("MMMM yyyy")</p>
+    </div>
+    <div>
+        <a class="btn btn-navy" asp-action="ExportPdf">&#11015; PDF</a>
+        <a class="btn btn-gold" asp-action="ExportExcel">&#11015; Excel</a>
+        <button class="theme-btn ms-2" type="button" onclick="toggleTheme()">&#9728; Light | Dark</button>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Appointments</div><h3>@Model.TotalAppointments.ToString("N0")</h3></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Active doctors</div><h3>@Model.ActiveDoctors</h3></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Patients</div><h3>@Model.TotalPatients.ToString("N0")</h3></div></div>
+    <div class="col-md-3 mb-3"><div class="card p-3 stat-card"><div class="label">Revenue</div><h3>EGP @Model.TotalRevenue.ToString("N0")</h3></div></div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-3"><div class="card p-3"><h4>Monthly appointments</h4><canvas id="monthlyChart" aria-label="Monthly appointments chart" role="img"></canvas></div></div>
+    <div class="col-lg-4 mb-3"><div class="card p-3"><h4>Popular doctors</h4><canvas id="doctorsChart" aria-label="Popular doctors chart" role="img"></canvas></div></div>
+    <div class="col-lg-3 mb-3"><div class="card p-3"><h4>Demographics</h4><canvas id="demoChart" aria-label="Patient age groups chart" role="img"></canvas></div></div>
+</div>
+<div class="row">
+    <div class="col-lg-6 mb-3"><div class="card p-3"><h4>Popular specializations</h4><canvas id="specChart" aria-label="Popular specializations chart" role="img"></canvas></div></div>
+    <div class="col-lg-6 mb-3"><div class="card p-3"><h4>Revenue per month (EGP)</h4><canvas id="revenueChart" aria-label="Monthly revenue chart" role="img"></canvas></div></div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script>
+        var monthly = @Html.Raw(JsonSerializer.Serialize(Model.Monthly));
+        var doctors = @Html.Raw(JsonSerializer.Serialize(Model.PopularDoctors));
+        var specs = @Html.Raw(JsonSerializer.Serialize(Model.PopularSpecializations));
+        var demo = @Html.Raw(JsonSerializer.Serialize(Model.Demographics));
+        var revenue = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyRevenue));
+
+        function labels(list) { return list.map(function (x) { return x.Label; }); }
+        function values(list) { return list.map(function (x) { return x.Value; }); }
+
+        var navy = "#14213d";
+        var gold = "#c9a24b";
+        var colors = [navy, gold, "#6f7fb5", "#e8dcc2", "#2e7d5b"];
+
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: { labels: labels(monthly), datasets: [{ label: "Appointments", data: values(monthly), backgroundColor: gold }] }
+        });
+        new Chart(document.getElementById("doctorsChart"), {
+            type: "bar",
+            data: { labels: labels(doctors), datasets: [{ label: "Appointments", data: values(doctors), backgroundColor: navy }] },
+            options: { indexAxis: "y" }
+        });
+        new Chart(document.getElementById("demoChart"), {
+            type: "doughnut",
+            data: { labels: labels(demo), datasets: [{ data: values(demo), backgroundColor: colors }] }
+        });
+        new Chart(document.getElementById("specChart"), {
+            type: "pie",
+            data: { labels: labels(specs), datasets: [{ data: values(specs), backgroundColor: colors }] }
+        });
+        new Chart(document.getElementById("revenueChart"), {
+            type: "line",
+            data: { labels: labels(revenue), datasets: [{ label: "Revenue", data: values(revenue), borderColor: navy, backgroundColor: gold }] }
+        });
+    </script>
+}

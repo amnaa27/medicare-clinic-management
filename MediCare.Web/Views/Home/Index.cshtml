@@ -1,0 +1,71 @@
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Home";
+    var specs = (List<Specialization>)ViewBag.Specializations;
+    var doctors = (List<Doctor>)ViewBag.TopDoctors;
+    var next = ViewBag.NextVisit as Appointment;
+    bool isPatient = User.IsInRole(Roles.Patient);
+}
+
+@if (isPatient)
+{
+    <div class="page-head">
+        <div>
+            <h2>Welcome back, @ViewBag.UserName</h2>
+            <p>Here is a quick look at your health</p>
+        </div>
+        <div><button class="theme-btn" type="button" onclick="toggleTheme()">&#9728; Light | Dark</button></div>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <span class="sub text-muted">Next visit</span>
+        @if (next != null)
+        {
+            <h4>@next.Doctor!.User!.FullName</h4>
+            <p class="mb-2">@next.Doctor.Specialization!.Name &middot; @next.Start.ToString("ddd d MMM") &middot; @next.Start.ToString("HH:mm")
+                <span class="pill ms-2">@next.Status</span></p>
+            <div><a class="btn btn-gold" asp-controller="Appointments" asp-action="Index">View details</a></div>
+        }
+        else
+        {
+            <h4>No upcoming visit</h4>
+            <div><a class="btn btn-gold" asp-controller="Doctors" asp-action="Index">Book a doctor</a></div>
+        }
+    </div>
+}
+else
+{
+    <div class="hero mb-4">
+        <h1>Book your doctor in minutes</h1>
+        <p>Search by specialization, pick a free time, and get live updates when the doctor confirms.</p>
+        <a class="btn btn-gold" asp-controller="Doctors" asp-action="Index">Find a doctor</a>
+    </div>
+}
+
+<h4>Specialties</h4>
+<div class="mb-4">
+    @foreach (var s in specs)
+    {
+        <a class="pill me-1 mb-2 text-decoration-none" asp-controller="Doctors" asp-action="Index" asp-route-specializationId="@s.Id">@s.Name</a>
+    }
+</div>
+
+<h4>Top doctors</h4>
+<div class="row">
+    @foreach (var d in doctors)
+    {
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="avatar me-2">@d.User!.FullName.Replace("Dr. ", "").Substring(0, 1)</div>
+                    <div>
+                        <div class="fw-bold">@d.User.FullName</div>
+                        <small class="text-muted">@d.Specialization!.Name</small>
+                    </div>
+                </div>
+                <p class="text-muted mb-2">@d.City - @d.ConsultationFee EGP</p>
+                <a class="btn btn-navy btn-sm" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@d.Id">Book</a>
+            </div>
+        </div>
+    }
+</div>

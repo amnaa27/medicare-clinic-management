@@ -1,0 +1,49 @@
+@model List<MediCare.Data.Entities.Appointment>
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "My Appointments";
+    var upcoming = Model.Where(a => a.Start >= DateTime.Now && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)).ToList();
+    var past = Model.Where(a => !upcoming.Contains(a)).OrderByDescending(a => a.Start).ToList();
+}
+
+<partial name="_PageHead" model='new string[] { "My appointments", "Reschedule or cancel upcoming visits" }' />
+
+<div class="card p-4 mb-4">
+    <h4>Upcoming</h4>
+    @if (upcoming.Count == 0)
+    {
+        <p class="mb-0">You have no upcoming appointments. <a asp-controller="Doctors" asp-action="Index">Find a doctor</a></p>
+    }
+    @foreach (var a in upcoming)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@a.Doctor!.User!.FullName &middot; @a.Doctor.Specialization!.Name</div>
+                <div class="sub">@a.Start.ToString("ddd d MMM") &middot; @a.Start.ToString("HH:mm") &middot; @a.Type</div>
+            </div>
+            <div>
+                <a class="btn btn-sm btn-navy" asp-action="Reschedule" asp-route-id="@a.Id">Reschedule</a>
+                <form asp-action="Cancel" method="post" class="d-inline" onsubmit="return confirm('Cancel this appointment?')">
+                    <input type="hidden" name="id" value="@a.Id" />
+                    <button class="btn btn-sm btn-outline-red">Cancel</button>
+                </form>
+                <span class="pill @(a.Status == AppointmentStatus.Confirmed ? "pill-green" : "") ms-1">@a.Status</span>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card p-4">
+    <h4>Past</h4>
+    @if (past.Count == 0) { <p class="mb-0">Nothing here yet.</p> }
+    @foreach (var a in past)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@a.Doctor!.User!.FullName</div>
+                <div class="sub">@a.Start.ToString("d MMM yyyy")</div>
+            </div>
+            <span class="pill @(a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Rejected ? "pill-red" : "")">@a.Status</span>
+        </div>
+    }
+</div>

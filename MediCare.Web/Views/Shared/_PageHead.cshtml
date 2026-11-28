@@ -1,0 +1,10 @@
+@model string[]
+<div class="page-head">
+    <div>
+        <h2>@Model[0]</h2>
+        @if (Model.Length > 1) { <p>@Model[1]</p> }
+    </div>
+    <div class="no-print">
+        <button class="theme-btn" type="button" onclick="toggleTheme()">&#9728; Light | Dark</button>
+    </div>
+</div>

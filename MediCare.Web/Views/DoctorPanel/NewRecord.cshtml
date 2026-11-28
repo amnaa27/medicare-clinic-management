@@ -1,0 +1,52 @@
+@model MediCare.Data.Entities.Appointment
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "New medical record";
+    var history = (List<MedicalRecord>)ViewBag.History;
+}
+
+<partial name="_PageHead" model='new string[] { "New medical record", Model.Patient!.User!.FullName + " - visit on " + Model.Start.ToString("d MMM yyyy") }' />
+
+<form asp-action="NewRecord" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="appointmentId" value="@Model.Id" />
+    <div class="row">
+        <div class="col-lg-7 mb-3">
+            <div class="card p-4">
+                <div class="mb-3">
+                    <label class="form-label" for="symptoms">Symptoms</label>
+                    <textarea class="form-control" id="symptoms" name="symptoms" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="diagnosis">Diagnosis</label>
+                    <input class="form-control" id="diagnosis" name="diagnosis" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="treatment">Treatment notes</label>
+                    <textarea class="form-control" id="treatment" name="treatment" rows="3"></textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="addPrescription" name="addPrescription" value="true" />
+                    <label class="form-check-label" for="addPrescription">Write a prescription after saving</label>
+                </div>
+                <button class="btn btn-navy">Save record</button>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card p-4 mb-3">
+                <h4>Test results and documents</h4>
+                <div class="drop-zone mb-2">
+                    <label for="files">X-rays, lab results, PDFs (jpg, png, pdf - max 10 MB)</label>
+                    <input class="form-control mt-2" type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.pdf" />
+                </div>
+            </div>
+            <div class="card p-4">
+                <h4>History</h4>
+                @if (history.Count == 0) { <p class="mb-0">No previous visits.</p> }
+                @foreach (var h in history)
+                {
+                    <div class="sub">@h.CreatedAt.ToString("d MMM") &middot; @h.Diagnosis</div>
+                }
+            </div>
+        </div>
+    </div>
+</form>

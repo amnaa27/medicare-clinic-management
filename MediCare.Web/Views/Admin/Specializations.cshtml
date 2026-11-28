@@ -1,0 +1,33 @@
+@model List<MediCare.Data.Entities.Specialization>
+@{ ViewData["Title"] = "Specializations"; }
+
+<partial name="_PageHead" model='new string[] { "Specializations", "Add, rename or remove specializations" }' />
+
+<div class="card p-4" style="max-width: 750px">
+    @foreach (var s in Model)
+    {
+        <div class="item-row">
+            <form asp-action="SaveSpecialization" method="post" class="d-flex gap-2 flex-grow-1">
+                <input type="hidden" name="id" value="@s.Id" />
+                <input class="form-control" name="name" value="@s.Name" aria-label="Name" />
+                <input class="form-control" style="width: 80px" name="icon" value="@s.Icon" aria-label="Icon" />
+                <button class="btn btn-navy">Save</button>
+            </form>
+            <span class="sub">@s.Doctors.Count doctors</span>
+            <form asp-action="DeleteSpecialization" method="post" onsubmit="return confirm('Delete @s.Name?')">
+                <input type="hidden" name="id" value="@s.Id" />
+                <button class="btn btn-outline-red">Delete</button>
+            </form>
+        </div>
+    }
+
+    <form asp-action="SaveSpecialization" method="post" class="mt-4">
+        <input type="hidden" name="id" value="0" />
+        <h5>Add specialization</h5>
+        <div class="d-flex gap-2">
+            <input class="form-control" name="name" placeholder="Name" aria-label="New name" required />
+            <input class="form-control" style="width: 80px" name="icon" placeholder="Icon" aria-label="New icon" />
+            <button class="btn btn-gold">+ Add</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,36 @@
+@model List<MediCare.Data.Entities.Patient>
+@{ ViewData["Title"] = "Patients"; }
+
+<partial name="_PageHead" model='new string[] { "Patients", "Manage patient access" }' />
+
+<div class="card p-4">
+    @foreach (var p in Model)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@p.User!.FullName</div>
+                <div class="sub">@p.User.Email</div>
+            </div>
+            <div>
+                @if (p.User.IsSuspended)
+                {
+                    <form asp-action="SetSuspended" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="suspended" value="false" />
+                        <button class="btn btn-sm btn-navy">Restore</button>
+                    </form>
+                    <span class="pill">Suspended</span>
+                }
+                else
+                {
+                    <form asp-action="SetSuspended" method="post" class="d-inline" onsubmit="return confirm('Suspend this patient?')">
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="suspended" value="true" />
+                        <button class="btn btn-sm btn-outline-red">Suspend</button>
+                    </form>
+                    <span class="pill pill-green">Active</span>
+                }
+            </div>
+        </div>
+    }
+</div>

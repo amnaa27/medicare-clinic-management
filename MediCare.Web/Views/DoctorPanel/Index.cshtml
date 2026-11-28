@@ -1,0 +1,133 @@
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Schedule";
+    var doctor = (Doctor)ViewBag.Doctor;
+    var pending = (List<Appointment>)ViewBag.Pending;
+    var today = (List<Appointment>)ViewBag.Today;
+    var upcoming = (List<Appointment>)ViewBag.Upcoming;
+}
+
+<div class="page-head">
+    <div>
+        <h2>Today's schedule</h2>
+        <p>@today.Count appointments &middot; @DateTime.Today.ToString("dddd d MMMM")</p>
+    </div>
+    <div>
+        <span class="pill me-1">&#9679; Live</span>
+        <button class="theme-btn" type="button" onclick="toggleTheme()">&#9728; Light | Dark</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4 mb-4">
+            <h4>Appointment requests</h4>
+            @if (pending.Count == 0) { <p class="mb-0">No pending requests.</p> }
+            @foreach (var a in pending)
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@a.Patient!.User!.FullName</div>
+                        <div class="sub">@a.Type &middot; @a.Start.ToString("ddd d MMM") &middot; @a.Start.ToString("HH:mm")</div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" onclick="showPatient(@a.PatientId)">Info</button>
+                        <form asp-action="Confirm" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button class="btn btn-sm btn-navy">Confirm</button>
+                        </form>
+                        <form asp-action="Reject" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button class="btn btn-sm btn-outline-red">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h4>Today</h4>
+            @if (today.Count == 0) { <p class="mb-0">Nothing today.</p> }
+            @foreach (var a in today)
+            {
+                <div class="item-row">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar me-3">@a.Patient!.User!.FullName.Substring(0, 1)</div>
+                        <div>
+                            <div class="name">@a.Patient.User.FullName</div>
+                            <div class="sub">@a.Type</div>
+                        </div>
+                    </div>
+                    <div>@a.Start.ToString("HH:mm")</div>
+                    <div>
+                        <span class="pill @(a.Status == AppointmentStatus.Confirmed ? "pill-green" : "")">@a.Status</span>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" onclick="showPatient(@a.PatientId)">Info</button>
+                        @if (a.Status == AppointmentStatus.Confirmed)
+                        {
+                            <a class="btn btn-sm btn-gold" asp-action="NewRecord" asp-route-appointmentId="@a.Id">Record</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card p-4">
+            <h4>Upcoming</h4>
+            @if (upcoming.Count == 0) { <p class="mb-0">No upcoming confirmed appointments.</p> }
+            @foreach (var a in upcoming)
+            {
+                <div class="item-row">
+                    <div class="name">@a.Patient!.User!.FullName</div>
+                    <div class="sub">@a.Start.ToString("ddd d MMM, HH:mm")</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 mb-4" id="patientCard">
+            <h4>Quick patient info</h4>
+            <p class="text-muted mb-0" id="patientEmpty">Click "Info" next to a patient to see the details here.</p>
+            <div id="patientBox" style="display:none">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar me-3" id="pAvatar"></div>
+                    <div>
+                        <div class="fw-bold" id="pName"></div>
+                        <div class="text-muted" id="pAge"></div>
+                    </div>
+                </div>
+                <div class="text-muted">Allergies</div>
+                <div class="mb-2" id="pAllergies"></div>
+                <div class="text-muted">Conditions</div>
+                <div class="mb-2" id="pHistory"></div>
+                <div class="text-muted mb-3">Last visit: <span id="pLast"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showPatient(id) {
+            fetch("/DoctorPanel/PatientInfo?id=" + id)
+                .then(function (r) { return r.json(); })
+                .then(function (p) {
+                    document.getElementById("patientEmpty").style.display = "none";
+                    document.getElementById("patientBox").style.display = "block";
+                    document.getElementById("pAvatar").innerText = p.name.substring(0, 1);
+                    document.getElementById("pName").innerText = p.name;
+                    document.getElementById("pAge").innerText = p.age + " years - Blood type " + p.bloodType;
+                    document.getElementById("pAllergies").innerText = p.allergies || "None";
+                    document.getElementById("pHistory").innerText = p.history || "None";
+                    document.getElementById("pLast").innerText = p.lastVisit;
+                });
+        }
+
+        // a new booking arrives with SignalR, so reload to show the request
+        function onLiveNotification(kind) {
+            if (kind === "booking" || kind === "cancel") {
+                setTimeout(function () { location.reload(); }, 2500);
+            }
+        }
+    </script>
+}

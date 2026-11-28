@@ -1,0 +1,79 @@
+@model List<MediCare.Data.Entities.MedicalRecord>
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Medical history";
+    var patient = (Patient)ViewBag.Patient;
+    var prescriptions = (List<Prescription>)ViewBag.Prescriptions;
+    int age = patient.DateOfBirth == null ? 0 : DateTime.Today.Year - patient.DateOfBirth.Value.Year;
+}
+
+<partial name="_PageHead" model='new string[] { "Medical history", "Your visits, prescriptions and health profile" }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <h4>Past visits</h4>
+            @if (Model.Count == 0) { <p class="mb-0">No medical records yet.</p> }
+            @foreach (var r in Model)
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@r.Diagnosis</div>
+                        <div class="sub">@r.Doctor!.User!.FullName &middot; @r.CreatedAt.ToString("d MMM yyyy")</div>
+                        <div class="sub">Symptoms: @r.Symptoms</div>
+                        @if (!string.IsNullOrEmpty(r.TreatmentNotes)) { <div class="sub">Treatment: @r.TreatmentNotes</div> }
+                        @foreach (var d in r.Documents)
+                        {
+                            <a class="small me-2" asp-controller="Records" asp-action="Download" asp-route-id="@d.Id">&#11015; @d.FileName</a>
+                        }
+                    </div>
+                    <div>
+                        @foreach (var p in r.Prescriptions)
+                        {
+                            <a class="pill text-decoration-none" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@p.Id">Prescription</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h4>Prescriptions</h4>
+            @if (prescriptions.Count == 0) { <p class="mb-0">No prescriptions yet.</p> }
+            @foreach (var p in prescriptions)
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@string.Join(", ", p.Items.Select(i => i.Medication))</div>
+                        <div class="sub">@p.Doctor!.User!.FullName &middot; @p.Date.ToString("d MMM yyyy")</div>
+                    </div>
+                    <a class="btn btn-sm btn-navy" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@p.Id">Open</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 mb-4">
+            <h4>Profile</h4>
+            <div class="d-flex align-items-center mb-3">
+                <div class="avatar me-3" style="width:56px;height:56px">@patient.User!.FullName.Substring(0, 1)</div>
+                <div>
+                    <div class="fw-bold">@patient.User.FullName</div>
+                    <div class="text-muted">@age years &middot; Blood type @patient.BloodType</div>
+                </div>
+            </div>
+            <div class="text-muted">Allergies</div>
+            <div class="mb-2">
+                @foreach (var a in (patient.Allergies ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    <span class="pill me-1">@a</span>
+                }
+            </div>
+        </div>
+        <div class="card p-4">
+            <h4>Conditions</h4>
+            <p class="text-muted mb-0">@(string.IsNullOrEmpty(patient.MedicalHistory) ? "Nothing recorded" : patient.MedicalHistory)</p>
+        </div>
+    </div>
+</div>

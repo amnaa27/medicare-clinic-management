@@ -1,0 +1,59 @@
+@model MediCare.Data.Entities.Appointment
+@{ ViewData["Title"] = "Reschedule"; }
+
+<partial name="_PageHead" model='new string[] { "Reschedule", Model.Doctor!.User!.FullName + " - currently " + Model.Start.ToString("ddd d MMM, HH:mm") }' />
+
+<div class="row">
+    <div class="col-lg-8 mb-3">
+        <div class="card p-3">
+            <div id="calendar"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h4>New time</h4>
+            <form asp-action="Reschedule" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="slot" id="slotInput" />
+                <p>Selected: <strong id="chosenText">none yet</strong></p>
+                <button class="btn btn-gold w-100 mb-2">Confirm new time</button>
+                <a class="btn btn-outline-secondary w-100" asp-action="Index">Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
+    <script>
+        var doctorId = @Model.DoctorId;
+        var lastEl = null;
+
+        var calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+            initialView: "timeGridWeek",
+            height: "auto",
+            allDaySlot: false,
+            defaultTimedEventDuration: "00:30:00",
+            slotDuration: "00:30:00",
+            slotMinTime: "08:00:00",
+            slotMaxTime: "20:00:00",
+            validRange: { start: new Date() },
+            headerToolbar: { left: "prev,next today", center: "title", right: "timeGridWeek,listWeek" },
+            events: function (info, success, failure) {
+                fetch("/Appointments/FreeSlots?doctorId=" + doctorId + "&start=" + info.startStr.substring(0, 10) + "&end=" + info.endStr.substring(0, 10))
+                    .then(function (r) { return r.json(); })
+                    .then(success)
+                    .catch(failure);
+            },
+            eventClassNames: function () { return ["free-slot"]; },
+            eventClick: function (info) {
+                document.getElementById("slotInput").value = info.event.extendedProps.slot;
+                document.getElementById("chosenText").innerText = info.event.start.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+                if (lastEl) lastEl.classList.remove("chosen");
+                info.el.classList.add("chosen");
+                lastEl = info.el;
+            }
+        });
+        calendar.render();
+    </script>
+}

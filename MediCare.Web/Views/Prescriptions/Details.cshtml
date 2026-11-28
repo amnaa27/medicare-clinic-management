@@ -1,0 +1,62 @@
+@model MediCare.Data.Entities.Prescription
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Prescription";
+    var settings = (ClinicSetting)ViewBag.Settings;
+    int age = Model.Patient!.DateOfBirth == null ? 0 : DateTime.Today.Year - Model.Patient.DateOfBirth.Value.Year;
+}
+
+<div class="page-head no-print">
+    <div>
+        <h2>Prescription</h2>
+        <p>Print-friendly format</p>
+    </div>
+    <div>
+        <button class="btn btn-navy" onclick="window.print()">&#128424; Print</button>
+        <button class="btn btn-gold" onclick="window.print()">&#11015; PDF</button>
+        <button class="theme-btn ms-2" type="button" onclick="toggleTheme()">&#9728; Light | Dark</button>
+    </div>
+</div>
+<p class="no-print text-muted">Tip: choose "Save as PDF" in the print window to get a PDF file.</p>
+
+<div class="card rx-sheet">
+    <div class="d-flex justify-content-between">
+        <div>
+            <h3 class="mb-0">@settings.ClinicName</h3>
+            <small class="text-muted">@settings.Address</small>
+        </div>
+        <div class="text-end">
+            <div class="fw-bold">@Model.Doctor!.User!.FullName</div>
+            <div>@Model.Doctor.Specialization!.Name</div>
+            <div>@Model.Date.ToString("d MMM yyyy")</div>
+        </div>
+    </div>
+    <hr style="border-color: var(--gold); opacity: 1" />
+
+    <p><strong>Patient:</strong> @Model.Patient.User!.FullName &middot; @age years
+        @if (!string.IsNullOrEmpty(Model.Patient.Allergies)) { <span>&middot; Allergy: @Model.Patient.Allergies</span> }</p>
+
+    <div class="rx-symbol">&#8478;</div>
+
+    <table class="table">
+        <thead><tr><th>Medication</th><th>Dose</th><th>Frequency</th><th>Duration</th></tr></thead>
+        <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td class="fw-bold">@i.Medication</td>
+                    <td>@i.Dose</td>
+                    <td>@i.Frequency</td>
+                    <td>@i.Duration</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrEmpty(Model.Notes)) { <p><strong>Notes:</strong> @Model.Notes</p> }
+
+    <div class="d-flex justify-content-between text-muted mt-4">
+        <span>Prescription history: @ViewBag.PreviousCount previous</span>
+        <span>Signature ________</span>
+    </div>
+</div>

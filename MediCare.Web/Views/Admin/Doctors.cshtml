@@ -1,0 +1,50 @@
+@model List<MediCare.Data.Entities.Doctor>
+@{
+    ViewData["Title"] = "Manage doctors";
+    var pending = Model.Where(d => !d.IsApproved).ToList();
+    var active = Model.Where(d => d.IsApproved).ToList();
+}
+
+<partial name="_PageHead" model='new string[] { "Manage doctors", "Approve registrations and update profiles" }' />
+
+<div class="card p-4 mb-4">
+    <h4>Pending approval &middot; @pending.Count</h4>
+    @if (pending.Count == 0) { <p class="mb-0">No doctors are waiting.</p> }
+    @foreach (var d in pending)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@d.User!.FullName</div>
+                <div class="sub">@d.Specialization!.Name &middot; License @d.LicenseNumber</div>
+            </div>
+            <div>
+                <form asp-action="Approve" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@d.Id" />
+                    <button class="btn btn-sm btn-navy">Approve</button>
+                </form>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="EditDoctor" asp-route-id="@d.Id">Edit</a>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card p-4">
+    <h4>Active doctors</h4>
+    @foreach (var d in active)
+    {
+        <div class="item-row">
+            <div>
+                <div class="name">@d.User!.FullName</div>
+                <div class="sub">@d.Specialization!.Name &middot; EGP @d.ConsultationFee.ToString("N0")</div>
+            </div>
+            <div>
+                <a class="btn btn-sm btn-navy" asp-action="EditDoctor" asp-route-id="@d.Id">Edit</a>
+                <form asp-action="Reject" method="post" class="d-inline" onsubmit="return confirm('Remove approval for this doctor?')">
+                    <input type="hidden" name="id" value="@d.Id" />
+                    <button class="btn btn-sm btn-outline-red">Reject</button>
+                </form>
+                <span class="pill pill-green">Active</span>
+            </div>
+        </div>
+    }
+</div>

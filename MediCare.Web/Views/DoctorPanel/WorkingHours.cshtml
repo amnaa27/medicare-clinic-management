@@ -1,0 +1,71 @@
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Working hours";
+    var hours = (List<DoctorAvailability>)ViewBag.Hours;
+    var vacations = (List<Vacation>)ViewBag.Vacations;
+    // sunday to saturday
+    DayOfWeek[] days = { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday };
+}
+
+<partial name="_PageHead" model='new string[] { "Working hours and vacation", "Patients can only book inside your availability" }' />
+
+<div class="row">
+    <div class="col-lg-7 mb-3">
+        <div class="card p-4">
+            <h4>Weekly hours</h4>
+            <form asp-action="WorkingHours" method="post">
+                @foreach (var day in days)
+                {
+                    var h = hours.FirstOrDefault(x => x.Day == day);
+                    <div class="item-row">
+                        <div style="width: 110px" class="name">@day</div>
+                        <input type="time" class="form-control" style="width: 130px" name="start[@((int)day)]" value="@(h == null ? "" : h.StartTime.ToString(@"hh\:mm"))" aria-label="@day start" />
+                        <span>to</span>
+                        <input type="time" class="form-control" style="width: 130px" name="end[@((int)day)]" value="@(h == null ? "" : h.EndTime.ToString(@"hh\:mm"))" aria-label="@day end" />
+                        <span class="pill @(h == null ? "" : "pill-green")">@(h == null ? "Off" : "Working")</span>
+                    </div>
+                }
+                <p class="text-muted small mt-2">Leave a day empty to mark it as off.</p>
+                <button class="btn btn-navy">Save hours</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <h4>Vacation days</h4>
+            @if (vacations.Count == 0) { <p>No vacations added.</p> }
+            @foreach (var v in vacations)
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@v.StartDate.ToString("d MMM") to @v.EndDate.ToString("d MMM yyyy")</div>
+                        <div class="sub">@v.Reason</div>
+                    </div>
+                    <form asp-action="RemoveVacation" method="post">
+                        <input type="hidden" name="id" value="@v.Id" />
+                        <button class="btn btn-sm btn-outline-red">Remove</button>
+                    </form>
+                </div>
+            }
+
+            <form asp-action="AddVacation" method="post" class="mt-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label" for="startDate">From</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate" required />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="endDate">To</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="reason">Reason</label>
+                        <input class="form-control" id="reason" name="reason" />
+                    </div>
+                </div>
+                <button class="btn btn-gold w-100 mt-3">+ Add vacation</button>
+            </form>
+        </div>
+    </div>
+</div>

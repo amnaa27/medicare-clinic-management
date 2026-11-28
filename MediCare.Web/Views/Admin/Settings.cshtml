@@ -1,0 +1,26 @@
+@model MediCare.Data.Entities.ClinicSetting
+@{ ViewData["Title"] = "Clinic settings"; }
+
+<partial name="_PageHead" model='new string[] { "Clinic settings", "Name, appointment length and reminders" }' />
+
+<div class="card p-4" style="max-width: 600px">
+    <form asp-action="Settings" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="clinicName">Clinic name</label>
+            <input class="form-control" id="clinicName" name="clinicName" value="@Model.ClinicName" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="address">Address</label>
+            <input class="form-control" id="address" name="address" value="@Model.Address" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="appointmentMinutes">Appointment length (minutes)</label>
+            <input class="form-control" type="number" id="appointmentMinutes" name="appointmentMinutes" value="@Model.AppointmentMinutes" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="reminderHours">Reminder time (hours before the visit)</label>
+            <input class="form-control" type="number" id="reminderHours" name="reminderHours" value="@Model.ReminderHours" />
+        </div>
+        <button class="btn btn-navy">Save settings</button>
+    </form>
+</div>

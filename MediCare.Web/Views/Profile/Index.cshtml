@@ -1,0 +1,127 @@
+@model MediCare.Web.Models.ProfileViewModel
+@using MediCare.Data.Entities
+@{
+    ViewData["Title"] = "Profile";
+    var user = (ApplicationUser)ViewBag.User;
+    var documents = (List<MedicalDocument>)ViewBag.Documents;
+    var appointments = (List<Appointment>)ViewBag.Appointments;
+    var upcoming = appointments.Where(a => a.Start >= DateTime.Now && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)).ToList();
+}
+
+<partial name="_PageHead" model='new string[] { "Profile", "Personal info, documents and notification preferences" }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4 mb-4">
+            <h4>Personal information</h4>
+            <form asp-action="Update" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">-</option>
+                            <option>Female</option>
+                            <option>Male</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="BloodType" class="form-label"></label>
+                        <input asp-for="BloodType" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Allergies" class="form-label"></label>
+                        <input asp-for="Allergies" class="form-control" />
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label asp-for="MedicalHistory" class="form-label"></label>
+                        <textarea asp-for="MedicalHistory" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <button class="btn btn-navy">Save changes</button>
+            </form>
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h4>Documents</h4>
+            @if (documents.Count == 0) { <p class="mb-0">No documents uploaded yet.</p> }
+            @foreach (var d in documents)
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@d.FileName</div>
+                        <div class="sub">@d.UploadedAt.ToString("d MMM yyyy")</div>
+                    </div>
+                    <a class="btn btn-sm btn-navy" asp-controller="Records" asp-action="Download" asp-route-id="@d.Id">&#11015; Download</a>
+                </div>
+            }
+        </div>
+
+        <div class="card p-4">
+            <h4>Appointments</h4>
+            <p class="text-muted">@upcoming.Count upcoming, @appointments.Count in total</p>
+            @foreach (var a in appointments.OrderByDescending(a => a.Start).Take(6))
+            {
+                <div class="item-row">
+                    <div>
+                        <div class="name">@a.Doctor!.User!.FullName</div>
+                        <div class="sub">@a.Start.ToString("ddd d MMM yyyy, HH:mm")</div>
+                    </div>
+                    <span class="pill">@a.Status</span>
+                </div>
+            }
+            <div class="mt-3">
+                <a class="btn btn-sm btn-gold" asp-controller="Appointments" asp-action="Index">All appointments</a>
+                <a class="btn btn-sm btn-navy" asp-controller="Records" asp-action="Index">Medical records</a>
+                <a class="btn btn-sm btn-navy" asp-controller="Prescriptions" asp-action="Index">Prescriptions</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 mb-4">
+            <h4>Notification preferences</h4>
+            <form asp-action="Preferences" method="post">
+                <div class="form-check form-switch mb-3">
+                    <input type="hidden" name="sms" value="false" />
+                    <input class="form-check-input" type="checkbox" id="sms" name="sms" value="true" checked="@user.NotifySms" />
+                    <label class="form-check-label" for="sms"><strong>SMS reminders</strong><br /><small class="text-muted">Twilio - before the visit</small></label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input type="hidden" name="email" value="false" />
+                    <input class="form-check-input" type="checkbox" id="email" name="email" value="true" checked="@user.NotifyEmail" />
+                    <label class="form-check-label" for="email"><strong>Email notifications</strong><br /><small class="text-muted">SendGrid</small></label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input type="hidden" name="inApp" value="false" />
+                    <input class="form-check-input" type="checkbox" id="inApp" name="inApp" value="true" checked="@user.NotifyInApp" />
+                    <label class="form-check-label" for="inApp"><strong>In-app live alerts</strong><br /><small class="text-muted">SignalR</small></label>
+                </div>
+                <button class="btn btn-navy">Save preferences</button>
+            </form>
+        </div>
+
+        <div class="card p-4">
+            <h4>Accessibility</h4>
+            <p class="text-muted">Text size, high contrast and reduced motion (saved on this device)</p>
+            <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-gold" onclick="setTextSize('small')" aria-label="Smaller text">A-</button>
+                <button type="button" class="btn btn-sm btn-navy" onclick="setTextSize('normal')" aria-label="Normal text">A</button>
+                <button type="button" class="btn btn-sm btn-gold" onclick="setTextSize('large')" aria-label="Larger text">A+</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleSetting('highContrast')">High contrast</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleSetting('reducedMotion')">Reduced motion</button>
+        </div>
+    </div>
+</div>
