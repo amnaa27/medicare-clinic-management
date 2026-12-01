@@ -29,7 +29,7 @@ Everything is built with a clean three-layer structure, so every part of the cod
 
 | Login | Register |
 |:---:|:---:|
-| ![Login](docs/images/login.png) | ![Register](docs/images/register.png) |
+| ![Login](docs/images/login.png) | ![Register](docs/images/dashboard.png) |
 
 | Find a doctor | Medical history |
 |:---:|:---:|
