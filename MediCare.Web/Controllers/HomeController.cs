@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -32,7 +32,6 @@ public class HomeController : Controller
         ViewBag.Specializations = await _doctorService.SpecializationsAsync();
         ViewBag.TopDoctors = await _doctorService.TopDoctorsAsync(4);
 
-        // next visit for a logged in patient
         if (User.IsInRole(Roles.Patient))
         {
             var me = await _userManager.GetUserAsync(User);

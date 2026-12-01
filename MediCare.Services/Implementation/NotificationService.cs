@@ -1,22 +1,8 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Services;
-
-// pushes a live message to the browser (implemented with SignalR in the Web project)
-public interface INotifier
-{
-    Task PushAsync(string userId, string title, string message, string kind);
-}
-
-public interface INotificationService
-{
-    Task SendAsync(Notification notification);
-    Task<List<Notification>> GetForUserAsync(string userId);
-    Task<int> UnreadCountAsync(string userId);
-    Task MarkAllReadAsync(string userId);
-}
+namespace MediCare.Services.Implementation;
 
 public class NotificationService : INotificationService
 {
@@ -38,7 +24,6 @@ public class NotificationService : INotificationService
         var user = await _uow.Users.Query().FirstOrDefaultAsync(u => u.Id == n.UserId);
         if (user == null) return;
 
-        // in app (saved + live with SignalR)
         if (user.NotifyInApp)
         {
             await _uow.Notifications.AddAsync(n);
@@ -46,7 +31,6 @@ public class NotificationService : INotificationService
             await _notifier.PushAsync(user.Id, n.Title, n.Message, n.Kind);
         }
 
-        // SMS (Twilio) and email (SendGrid) only for reminders and answers to the patient
         bool external = n.Kind == "reminder" || n.Kind == "confirmed" || n.Kind == "rejected";
         if (external && user.NotifySms && !string.IsNullOrEmpty(user.PhoneNumber))
         {

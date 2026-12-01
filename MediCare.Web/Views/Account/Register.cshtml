@@ -35,6 +35,13 @@
                     <span asp-validation-for="Phone" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
+                    <label asp-for="VerifyChannel" class="form-label">Send my verification code by</label>
+                    <select asp-for="VerifyChannel" class="form-select">
+                        <option value="Email">Email</option>
+                        <option value="Sms">SMS (needs a phone number)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
                     <label asp-for="Password" class="form-label"></label>
                     <input asp-for="Password" class="form-control" />
                     <span asp-validation-for="Password" class="text-danger"></span>

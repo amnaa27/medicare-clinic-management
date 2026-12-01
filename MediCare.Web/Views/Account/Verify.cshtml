@@ -1,0 +1,54 @@
+@model MediCare.Web.Models.VerifyViewModel
+@{
+    ViewData["Title"] = "Verify your account";
+    var viaSms = Model.Channel == "Sms";
+    var demoCode = ViewBag.DemoCode as string;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h3>Verify your account</h3>
+            <p class="text-muted">
+                We sent a code @(viaSms ? "by SMS to" : "by email to") <strong>@ViewBag.Target</strong>.
+                Enter it below.
+            </p>
+
+            @if (!string.IsNullOrEmpty(demoCode))
+            {
+                <div class="alert alert-warning" role="note">
+                    Demo mode: no real SMS is sent. Use the code <strong>@demoCode</strong>.
+                </div>
+            }
+
+            <form asp-action="Verify" method="post">
+                <input type="hidden" name="UserId" value="@Model.UserId" />
+                <input type="hidden" name="Channel" value="@Model.Channel" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Code" class="form-label">Verification code</label>
+                    <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                </div>
+                <button class="btn btn-navy w-100">Verify</button>
+            </form>
+
+            <hr />
+            <p class="mb-2 text-muted">Did not get a code? Send a new one:</p>
+            <div class="d-flex gap-2">
+                <form asp-action="ResendCode" method="post" class="flex-fill">
+                    <input type="hidden" name="userId" value="@Model.UserId" />
+                    <input type="hidden" name="channel" value="Email" />
+                    <button class="btn btn-outline-secondary w-100">By email</button>
+                </form>
+                <form asp-action="ResendCode" method="post" class="flex-fill">
+                    <input type="hidden" name="userId" value="@Model.UserId" />
+                    <input type="hidden" name="channel" value="Sms" />
+                    <button class="btn btn-outline-secondary w-100">By SMS</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

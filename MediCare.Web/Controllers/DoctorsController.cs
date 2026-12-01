@@ -1,4 +1,4 @@
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;

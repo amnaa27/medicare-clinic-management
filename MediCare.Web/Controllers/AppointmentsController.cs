@@ -1,6 +1,6 @@
 using System.Globalization;
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -45,7 +45,6 @@ public class AppointmentsController : Controller
         return View(doctor);
     }
 
-    // FullCalendar calls this to get the free times
     [HttpGet]
     public async Task<IActionResult> FreeSlots(int doctorId, DateTime start, DateTime end)
     {

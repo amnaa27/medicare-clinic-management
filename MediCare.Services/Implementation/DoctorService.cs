@@ -1,24 +1,8 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Services;
-
-public interface IDoctorService
-{
-    Task<List<Doctor>> SearchAsync(int? specializationId, string? city, string? name, DayOfWeek? day);
-    Task<Doctor?> GetAsync(int id);
-    Task<Doctor?> GetByUserIdAsync(string userId);
-    Task CreateDoctorProfileAsync(string userId, int specializationId, string licenseNumber, string? city, decimal? fee);
-    Task<List<Specialization>> SpecializationsAsync();
-    Task<List<string>> CitiesAsync();
-    Task<List<Doctor>> TopDoctorsAsync(int count);
-    Task<List<DoctorAvailability>> GetWorkingHoursAsync(int doctorId);
-    Task SaveWorkingHoursAsync(int doctorId, Dictionary<DayOfWeek, (TimeSpan? start, TimeSpan? end)> hours);
-    Task<List<Vacation>> GetVacationsAsync(int doctorId);
-    Task<string?> AddVacationAsync(int doctorId, DateTime start, DateTime end, string? reason);
-    Task RemoveVacationAsync(int doctorId, int vacationId);
-}
+namespace MediCare.Services.Implementation;
 
 public class DoctorService : IDoctorService
 {
@@ -52,7 +36,7 @@ public class DoctorService : IDoctorService
         doctor.LicenseNumber = licenseNumber;
         doctor.City = city ?? "";
         doctor.ConsultationFee = fee ?? 0;
-        doctor.IsApproved = false; // the admin has to approve first
+        doctor.IsApproved = false;
         await _uow.Doctors.AddAsync(doctor);
         await _uow.SaveAsync();
     }
@@ -69,7 +53,6 @@ public class DoctorService : IDoctorService
 
     public async Task<List<Doctor>> TopDoctorsAsync(int count)
     {
-        // most appointments first
         return await _uow.Doctors.Query().Include(d => d.User).Include(d => d.Specialization)
             .Where(d => d.IsApproved)
             .OrderByDescending(d => d.Appointments.Count).Take(count).ToListAsync();
@@ -106,7 +89,6 @@ public class DoctorService : IDoctorService
     {
         if (end < start) return "The end date must be after the start date.";
 
-        // appointments inside the vacation would be a problem
         var endOfDay = end.Date.AddDays(1);
         var clash = await _uow.Appointments.Query().AnyAsync(a => a.DoctorId == doctorId && a.Start >= start.Date && a.Start < endOfDay
             && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed));

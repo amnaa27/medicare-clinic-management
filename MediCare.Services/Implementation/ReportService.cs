@@ -1,38 +1,12 @@
 using ClosedXML.Excel;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
-namespace MediCare.Services;
-
-public class ChartItem
-{
-    public string Label { get; set; } = "";
-    public decimal Value { get; set; }
-}
-
-public class ReportData
-{
-    public int TotalAppointments { get; set; }
-    public int ActiveDoctors { get; set; }
-    public int TotalPatients { get; set; }
-    public decimal TotalRevenue { get; set; }
-    public List<ChartItem> Monthly { get; set; } = new();
-    public List<ChartItem> PopularDoctors { get; set; } = new();
-    public List<ChartItem> PopularSpecializations { get; set; } = new();
-    public List<ChartItem> Demographics { get; set; } = new();
-    public List<ChartItem> MonthlyRevenue { get; set; } = new();
-}
-
-public interface IReportService
-{
-    Task<ReportData> GetReportAsync();
-    byte[] ExportExcel(ReportData data);
-    byte[] ExportPdf(ReportData data);
-}
+namespace MediCare.Services.Implementation;
 
 public class ReportService : IReportService
 {
@@ -56,11 +30,9 @@ public class ReportService : IReportService
         data.ActiveDoctors = await _uow.Doctors.Query().CountAsync(d => d.IsApproved);
         data.TotalPatients = await _uow.Patients.Query().CountAsync();
 
-        // revenue = fee of every completed or confirmed appointment
         var paid = appointments.Where(a => a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.Confirmed).ToList();
         data.TotalRevenue = paid.Sum(a => a.Doctor!.ConsultationFee);
 
-        // last 6 months
         for (int i = 5; i >= 0; i--)
         {
             var month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-i);
@@ -77,7 +49,6 @@ public class ReportService : IReportService
             .Select(g => new ChartItem { Label = g.Key, Value = g.Count() })
             .OrderByDescending(x => x.Value).ToList();
 
-        // patient age groups
         var patients = await _uow.Patients.Query().ToListAsync();
         int g1 = 0, g2 = 0, g3 = 0, g4 = 0;
         foreach (var p in patients)

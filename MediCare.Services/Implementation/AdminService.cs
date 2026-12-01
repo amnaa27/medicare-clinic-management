@@ -1,25 +1,8 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Services;
-
-public interface IAdminService
-{
-    Task<List<Doctor>> GetAllDoctorsAsync();
-    Task<Doctor?> GetDoctorAsync(int id);
-    Task SetDoctorApprovedAsync(int id, bool approved);
-    Task UpdateDoctorAsync(int id, int specializationId, decimal fee, string? city, string? bio, string licenseNumber);
-    Task<List<Patient>> GetAllPatientsAsync();
-    Task SetPatientSuspendedAsync(int patientId, bool suspended);
-    Task<List<Appointment>> GetAllAppointmentsAsync();
-    Task<List<Specialization>> GetSpecializationsAsync();
-    Task SaveSpecializationAsync(int id, string name, string? icon);
-    Task<string?> DeleteSpecializationAsync(int id);
-    Task<ClinicSetting> GetSettingsAsync();
-    Task SaveSettingsAsync(string clinicName, string? address, int minutes, int reminderHours);
-    Task<Dictionary<string, int>> GetCountsAsync();
-}
+namespace MediCare.Services.Implementation;
 
 public class AdminService : IAdminService
 {
@@ -79,6 +62,33 @@ public class AdminService : IAdminService
             .Include(a => a.Doctor).ThenInclude(d => d!.User)
             .Include(a => a.Patient).ThenInclude(p => p!.User)
             .OrderByDescending(a => a.Start).Take(100).ToListAsync();
+    }
+
+    public async Task<(List<Patient> Items, int Total)> GetPatientsPageAsync(int page, int pageSize)
+    {
+        var query = _uow.Patients.Query().Include(p => p.User).OrderBy(p => p.Id);
+        var total = await query.CountAsync();
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return (items, total);
+    }
+
+    public async Task<(List<Appointment> Items, int Total)> GetAppointmentsPageAsync(int page, int pageSize)
+    {
+        var query = _uow.Appointments.Query()
+            .Include(a => a.Doctor).ThenInclude(d => d!.User)
+            .Include(a => a.Patient).ThenInclude(p => p!.User)
+            .OrderByDescending(a => a.Start);
+        var total = await query.CountAsync();
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return (items, total);
+    }
+
+    public async Task<(List<AppointmentAudit> Items, int Total)> GetAuditPageAsync(int page, int pageSize)
+    {
+        var query = _uow.AppointmentAudits.Query().OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id);
+        var total = await query.CountAsync();
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return (items, total);
     }
 
     public Task<List<Specialization>> GetSpecializationsAsync()

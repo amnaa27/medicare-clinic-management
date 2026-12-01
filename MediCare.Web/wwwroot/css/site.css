@@ -32,7 +32,6 @@ h1, h2, h3, h4, h5, .brand-name {
 }
 body.dark h1, body.dark h2, body.dark h3, body.dark h4, body.dark h5 { color: #f3efe2; }
 
-/* sidebar layout */
 .sidebar {
     position: fixed;
     top: 0; bottom: 0; left: 0;
@@ -115,7 +114,6 @@ body.dark .spec-box a { color: var(--gold-light); }
 .slot-btn { margin: 3px; }
 .slot-btn.active { background-color: var(--navy); color: white; }
 
-/* status pills */
 .badge { border-radius: 20px; padding: 6px 12px; font-weight: 600; }
 .badge-pending { background-color: #f1e6c8; color: #7a5a14; }
 .badge-confirmed { background-color: #e0f1e7; color: #1f6b46; }
@@ -135,7 +133,6 @@ body.dark .form-control, body.dark .form-select { background-color: #1d2745; col
     .main-area { margin-left: 0; padding: 20px; }
 }
 
-/* page header like the designs */
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; gap: 15px; flex-wrap: wrap; }
 .page-head h2 { font-size: 34px; margin-bottom: 2px; }
 .page-head p { color: var(--muted); margin: 0; }
@@ -172,7 +169,6 @@ body.dark .pill-red { background: #4a2a31; color: #f0a5a5; }
 .rx-sheet { max-width: 800px; margin: 0 auto; padding: 35px; }
 .rx-sheet .rx-symbol { font-size: 40px; color: var(--gold); font-family: Georgia, serif; }
 
-/* accessibility */
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--gold); color: var(--navy); padding: 8px 14px; z-index: 5000; }
 .skip-link:focus { left: 10px; top: 10px; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -182,7 +178,6 @@ body.high-contrast { --muted: #000; --line: #555; --text: #000; }
 body.high-contrast.dark { --muted: #fff; --text: #fff; --line: #aaa; }
 body.reduced-motion * { transition: none !important; animation: none !important; }
 
-/* printing (prescription) */
 @media print {
     .sidebar, .topbar-public, .no-print, .theme-btn, #toastBox { display: none !important; }
     .main-area { margin: 0 !important; padding: 0 !important; }

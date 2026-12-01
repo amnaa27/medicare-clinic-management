@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +12,8 @@ public class AdminController : Controller
     private readonly IAppointmentService _appointmentService;
     private readonly IReportService _reportService;
 
+    private const int PageSize = 20;
+
     public AdminController(IAdminService adminService, IAppointmentService appointmentService, IReportService reportService)
     {
         _adminService = adminService;
@@ -19,7 +21,6 @@ public class AdminController : Controller
         _reportService = reportService;
     }
 
-    // ---------- overview ----------
     public async Task<IActionResult> Index()
     {
         ViewBag.Counts = await _adminService.GetCountsAsync();
@@ -28,7 +29,6 @@ public class AdminController : Controller
         return View(appointments.Take(5).ToList());
     }
 
-    // ---------- doctors ----------
     public async Task<IActionResult> Doctors()
     {
         var doctors = await _adminService.GetAllDoctorsAsync();
@@ -68,11 +68,12 @@ public class AdminController : Controller
         return RedirectToAction("Doctors");
     }
 
-    // ---------- patients ----------
-    public async Task<IActionResult> Patients()
+    public async Task<IActionResult> Patients(int page = 1)
     {
-        var patients = await _adminService.GetAllPatientsAsync();
-        return View(patients);
+        if (page < 1) page = 1;
+        var (items, total) = await _adminService.GetPatientsPageAsync(page, PageSize);
+        SetPaging(page, total);
+        return View(items);
     }
 
     [HttpPost]
@@ -83,11 +84,26 @@ public class AdminController : Controller
         return RedirectToAction("Patients");
     }
 
-    // ---------- appointments ----------
-    public async Task<IActionResult> Appointments()
+    public async Task<IActionResult> Appointments(int page = 1)
     {
-        var list = await _adminService.GetAllAppointmentsAsync();
-        return View(list);
+        if (page < 1) page = 1;
+        var (items, total) = await _adminService.GetAppointmentsPageAsync(page, PageSize);
+        SetPaging(page, total);
+        return View(items);
+    }
+
+    public async Task<IActionResult> Audit(int page = 1)
+    {
+        if (page < 1) page = 1;
+        var (items, total) = await _adminService.GetAuditPageAsync(page, PageSize);
+        SetPaging(page, total);
+        return View(items);
+    }
+
+    private void SetPaging(int page, int total)
+    {
+        ViewBag.Page = page;
+        ViewBag.TotalPages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
     }
 
     [HttpPost]
@@ -98,7 +114,6 @@ public class AdminController : Controller
         return RedirectToAction("Appointments");
     }
 
-    // ---------- specializations and settings ----------
     public async Task<IActionResult> Specializations()
     {
         var list = await _adminService.GetSpecializationsAsync();
@@ -147,7 +162,6 @@ public class AdminController : Controller
         return RedirectToAction("Settings");
     }
 
-    // ---------- reports ----------
     public async Task<IActionResult> Reports()
     {
         var data = await _reportService.GetReportAsync();

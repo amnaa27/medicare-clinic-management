@@ -1,28 +1,9 @@
 using MediCare.Data.Entities;
+using MediCare.Data.Repositories.Implementation;
+using MediCare.Data.Repositories.Interface;
+namespace MediCare.Data.Repositories.UnitOfWork.UnitOfWork; 
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace MediCare.Data.Repositories;
-
-// Unit of Work - all repositories share one DbContext, and SaveAsync saves everything in one go
-public interface IUnitOfWork
-{
-    IDoctorRepository Doctors { get; }
-    IPatientRepository Patients { get; }
-    IAppointmentRepository Appointments { get; }
-    IRepository<Specialization> Specializations { get; }
-    IRepository<DoctorAvailability> Availabilities { get; }
-    IRepository<Vacation> Vacations { get; }
-    IMedicalRecordRepository MedicalRecords { get; }
-    IRepository<MedicalDocument> MedicalDocuments { get; }
-    IRepository<Prescription> Prescriptions { get; }
-    IRepository<PrescriptionItem> PrescriptionItems { get; }
-    IRepository<Notification> Notifications { get; }
-    IRepository<ClinicSetting> ClinicSettings { get; }
-    IRepository<ApplicationUser> Users { get; }
-
-    Task<int> SaveAsync();
-    Task<IDbContextTransaction> BeginTransactionAsync();
-}
 
 public class UnitOfWork : IUnitOfWork
 {
@@ -42,6 +23,7 @@ public class UnitOfWork : IUnitOfWork
         Prescriptions = new Repository<Prescription>(db);
         PrescriptionItems = new Repository<PrescriptionItem>(db);
         Notifications = new Repository<Notification>(db);
+        AppointmentAudits = new Repository<AppointmentAudit>(db);
         ClinicSettings = new Repository<ClinicSetting>(db);
         Users = new Repository<ApplicationUser>(db);
     }
@@ -57,6 +39,7 @@ public class UnitOfWork : IUnitOfWork
     public IRepository<Prescription> Prescriptions { get; }
     public IRepository<PrescriptionItem> PrescriptionItems { get; }
     public IRepository<Notification> Notifications { get; }
+    public IRepository<AppointmentAudit> AppointmentAudits { get; }
     public IRepository<ClinicSetting> ClinicSettings { get; }
     public IRepository<ApplicationUser> Users { get; }
 

@@ -123,7 +123,6 @@
                 });
         }
 
-        // a new booking arrives with SignalR, so reload to show the request
         function onLiveNotification(kind) {
             if (kind === "booking" || kind === "cancel") {
                 setTimeout(function () { location.reload(); }, 2500);

@@ -1,48 +1,8 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Services;
-
-public class Result
-{
-    public bool Ok { get; set; }
-    public string? Error { get; set; }
-    public Appointment? Appointment { get; set; }
-
-    public static Result Success(Appointment a) { return new Result { Ok = true, Appointment = a }; }
-    public static Result Fail(string error) { return new Result { Ok = false, Error = error }; }
-}
-
-// what the doctor calendar (FullCalendar) needs
-public class CalendarEvent
-{
-    public int Id { get; set; }
-    public string Title { get; set; } = "";
-    public string Start { get; set; } = "";
-    public string End { get; set; } = "";
-    public string Color { get; set; } = "";
-}
-
-public interface IAppointmentService
-{
-    Task<List<DateTime>> GetFreeSlotsAsync(int doctorId, DateTime from, DateTime to);
-    Task<Result> BookAsync(int patientId, int doctorId, DateTime start, AppointmentType type, string? notes);
-    Task<Result> CancelAsync(int appointmentId, int patientId);
-    Task<Result> RescheduleAsync(int appointmentId, int patientId, DateTime newStart);
-    Task<Result> SetStatusAsync(int appointmentId, int doctorId, AppointmentStatus status);
-    Task<Result> AdminCancelAsync(int appointmentId);
-    Task<Result> CompleteAsync(int appointmentId, int doctorId);
-    Task<List<Appointment>> GetForPatientAsync(int patientId);
-    Task<List<Appointment>> GetForDoctorAsync(int doctorId);
-    Task<Appointment?> GetForDoctorByIdAsync(int doctorId, int appointmentId);
-    Task<List<Appointment>> GetPendingForDoctorAsync(int doctorId, bool onlyFuture);
-    Task<List<Appointment>> GetTodayForDoctorAsync(int doctorId);
-    Task<List<Appointment>> GetUpcomingForDoctorAsync(int doctorId, int count);
-    Task<List<Appointment>> GetReadyForRecordAsync(int doctorId);
-    Task<List<CalendarEvent>> GetCalendarEventsAsync(int doctorId);
-    Task SendDueRemindersAsync();
-}
+namespace MediCare.Services.Implementation;
 
 public class AppointmentService : IAppointmentService
 {
@@ -61,7 +21,17 @@ public class AppointmentService : IAppointmentService
         return settings ?? new ClinicSetting();
     }
 
-    // free slots between two dates, based on working hours, vacations and existing bookings
+    private async Task AddAuditAsync(int appointmentId, string action, string details, string changedBy)
+    {
+        await _uow.AppointmentAudits.AddAsync(new AppointmentAudit
+        {
+            AppointmentId = appointmentId,
+            Action = action,
+            Details = details,
+            ChangedBy = changedBy
+        });
+    }
+
     public async Task<List<DateTime>> GetFreeSlotsAsync(int doctorId, DateTime from, DateTime to)
     {
         var settings = await GetSettingsAsync();
@@ -87,7 +57,6 @@ public class AppointmentService : IAppointmentService
         return slots.OrderBy(s => s).ToList();
     }
 
-    // checks that the time is one of the free slots (this is the double booking check)
     private async Task<bool> IsSlotFreeAsync(int doctorId, DateTime start)
     {
         var slots = await GetFreeSlotsAsync(doctorId, start.Date, start.Date);
@@ -118,12 +87,12 @@ public class AppointmentService : IAppointmentService
         }
         catch (DbUpdateException)
         {
-            // the unique index in the database caught a booking of the same time made at the same moment
             return Result.Fail("This time was just booked by someone else. Please pick another time.");
         }
+        await AddAuditAsync(appointment.Id, "Booked", "New appointment on " + start.ToString("yyyy-MM-dd HH:mm") + " (status Pending)", "Patient");
+        await _uow.SaveAsync();
         await transaction.CommitAsync();
 
-        // tell the doctor (SignalR)
         var n = NotificationFactory.Create("booking", doctor.UserId, patient.User!.FullName, start);
         await _notifications.SendAsync(n);
         return Result.Success(appointment);
@@ -136,7 +105,9 @@ public class AppointmentService : IAppointmentService
         if (a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.Rejected)
             return Result.Fail("This appointment cannot be cancelled.");
 
+        var oldStatus = a.Status;
         a.Status = AppointmentStatus.Cancelled;
+        await AddAuditAsync(a.Id, "Cancelled", "Status " + oldStatus + " -> Cancelled", "Patient");
         await _uow.SaveAsync();
 
         var n = NotificationFactory.Create("cancel", a.Doctor!.UserId, a.Patient!.User!.FullName, a.Start);
@@ -159,10 +130,12 @@ public class AppointmentService : IAppointmentService
             return Result.Fail("You already have another appointment at this time.");
 
         var minutes = (int)(a.End - a.Start).TotalMinutes;
+        var oldStart = a.Start;
         a.Start = newStart;
         a.End = newStart.AddMinutes(minutes);
         a.Status = AppointmentStatus.Pending;
         a.ReminderSent = false;
+        await AddAuditAsync(a.Id, "Rescheduled", "Moved from " + oldStart.ToString("yyyy-MM-dd HH:mm") + " to " + newStart.ToString("yyyy-MM-dd HH:mm") + " (status Pending)", "Patient");
         try
         {
             await _uow.SaveAsync();
@@ -185,6 +158,7 @@ public class AppointmentService : IAppointmentService
         if (a.Status != AppointmentStatus.Pending) return Result.Fail("This request was already answered.");
 
         a.Status = status;
+        await AddAuditAsync(a.Id, status == AppointmentStatus.Confirmed ? "Confirmed" : "Rejected", "Status Pending -> " + status, "Doctor");
         await _uow.SaveAsync();
 
         var doctorName = a.Doctor!.User!.FullName;
@@ -201,6 +175,7 @@ public class AppointmentService : IAppointmentService
         if (a == null || a.DoctorId != doctorId) return Result.Fail("Appointment not found.");
         if (a.Status != AppointmentStatus.Confirmed) return Result.Fail("Only a confirmed appointment can be completed.");
         a.Status = AppointmentStatus.Completed;
+        await AddAuditAsync(a.Id, "Completed", "Status Confirmed -> Completed", "Doctor");
         await _uow.SaveAsync();
         return Result.Success(a);
     }
@@ -209,7 +184,9 @@ public class AppointmentService : IAppointmentService
     {
         var a = await _uow.Appointments.GetWithDetailsAsync(appointmentId);
         if (a == null) return Result.Fail("Appointment not found.");
+        var oldStatus = a.Status;
         a.Status = AppointmentStatus.Cancelled;
+        await AddAuditAsync(a.Id, "Cancelled by admin", "Status " + oldStatus + " -> Cancelled", "Admin");
         await _uow.SaveAsync();
 
         await _notifications.SendAsync(NotificationFactory.Create("cancel", a.Patient!.UserId, "The clinic", a.Start));
@@ -252,7 +229,6 @@ public class AppointmentService : IAppointmentService
         return all.Where(a => a.Start.Date > DateTime.Today && a.Status == AppointmentStatus.Confirmed).Take(count).ToList();
     }
 
-    // confirmed visits that already started, the doctor can write a record for them
     public async Task<List<Appointment>> GetReadyForRecordAsync(int doctorId)
     {
         var all = await _uow.Appointments.GetForDoctorAsync(doctorId);
@@ -280,7 +256,6 @@ public class AppointmentService : IAppointmentService
         return events;
     }
 
-    // called by the background service every few minutes
     public async Task SendDueRemindersAsync()
     {
         var settings = await GetSettingsAsync();

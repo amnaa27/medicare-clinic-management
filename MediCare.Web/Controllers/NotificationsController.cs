@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

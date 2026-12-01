@@ -1,7 +1,9 @@
 using MediCare.Data;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.UnitOfWork;
 using MediCare.Services;
+using MediCare.Services.Implementation;
+using MediCare.Services.Interface;
 using MediCare.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,13 +11,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// every POST must carry the anti-forgery token (protects against CSRF)
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 
-// SignalR - uses Azure SignalR Service only when a connection string is set (for the Azure deployment)
 var signalR = builder.Services.AddSignalR();
 var azureSignalR = builder.Configuration["Azure:SignalR:ConnectionString"];
 if (!string.IsNullOrEmpty(azureSignalR))
@@ -41,9 +41,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/Login";
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    options.SlidingExpiration = true;
 });
 
-// dependency injection
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
@@ -53,9 +54,11 @@ builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotifier, SignalRNotifier>();
 builder.Services.AddScoped<ISmsSender, TwilioSmsSender>();
-builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
+if (!string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
+    builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+else
+    builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 
-// checks every 10 minutes if there are reminders to send
 builder.Services.AddHostedService<ReminderBackgroundService>();
 
 var app = builder.Build();
@@ -65,7 +68,6 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
     var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    // demo accounts only in Development, or when Seed:DemoData is true (for example for the final demo on Azure)
     var seedDemo = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:DemoData");
     await DbSeeder.SeedAsync(db, users, roles, seedDemo,
         app.Configuration["Seed:AdminEmail"], app.Configuration["Seed:AdminPassword"]);

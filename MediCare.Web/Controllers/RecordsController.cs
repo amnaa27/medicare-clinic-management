@@ -1,12 +1,11 @@
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
-// medical history for the patient, plus downloading the uploaded documents
 [Authorize]
 public class RecordsController : Controller
 {
@@ -38,7 +37,6 @@ public class RecordsController : Controller
         var doc = await _medicalService.GetDocumentAsync(id);
         if (doc == null) return NotFound();
 
-        // only the patient or the doctor of this record can download
         var userId = _userManager.GetUserId(User)!;
         var record = await _medicalService.GetRecordAsync(doc.MedicalRecordId);
         bool allowed = record!.Patient!.UserId == userId || record.Doctor!.UserId == userId;

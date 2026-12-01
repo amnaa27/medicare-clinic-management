@@ -2,26 +2,11 @@ using Xunit;
 using MediCare.Data;
 using MediCare.Data.Entities;
 using MediCare.Data.Repositories;
-using MediCare.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using MediCare.Services.Implementation;
 
 namespace MediCare.Tests;
-
-// does nothing, we only need the booking code to run
-public class FakeNotificationService : INotificationService
-{
-    public List<Notification> Sent = new();
-
-    public Task SendAsync(Notification notification)
-    {
-        Sent.Add(notification);
-        return Task.CompletedTask;
-    }
-    public Task<List<Notification>> GetForUserAsync(string userId) { return Task.FromResult(new List<Notification>()); }
-    public Task<int> UnreadCountAsync(string userId) { return Task.FromResult(0); }
-    public Task MarkAllReadAsync(string userId) { return Task.CompletedTask; }
-}
 
 public class BookingTests
 {
@@ -57,7 +42,6 @@ public class BookingTests
         _db.Patients.AddRange(_patient1, _patient2);
         _db.SaveChanges();
 
-        // the doctor works on Mondays 9:00 to 12:00
         _db.Availabilities.Add(new DoctorAvailability
         {
             DoctorId = _doctor.Id,
@@ -67,7 +51,6 @@ public class BookingTests
         });
         _db.SaveChanges();
 
-        // next Monday that is in the future
         _monday = DateTime.Today.AddDays(1);
         while (_monday.DayOfWeek != DayOfWeek.Monday) _monday = _monday.AddDays(1);
 
@@ -203,7 +186,6 @@ public class BookingTests
     [Fact]
     public void Appointment_HasUniqueIndex_OnDoctorAndStart()
     {
-        // the real double-booking protection lives in the database (the in-memory test database cannot enforce it)
         var entity = _db.Model.FindEntityType(typeof(Appointment))!;
         var hasIndex = entity.GetIndexes().Any(i => i.IsUnique
             && i.Properties.Select(p => p.Name).SequenceEqual(new[] { "DoctorId", "Start" }));

@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +23,6 @@ public class PrescriptionsController : Controller
         _userManager = userManager;
     }
 
-    // patient: list of my prescriptions
     [Authorize(Roles = Roles.Patient)]
     public async Task<IActionResult> Index()
     {
@@ -32,7 +31,6 @@ public class PrescriptionsController : Controller
         return View(list);
     }
 
-    // print friendly page (patient or the doctor who wrote it)
     public async Task<IActionResult> Details(int id)
     {
         var prescription = await _medicalService.GetPrescriptionAsync(id);

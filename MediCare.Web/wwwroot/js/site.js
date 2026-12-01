@@ -1,9 +1,7 @@
-// dark mode - remember the choice in the browser
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark");
 }
 
-// accessibility settings (saved in the browser)
 function applyAccessibility() {
     var html = document.documentElement;
     html.classList.remove("text-small", "text-large");
@@ -33,7 +31,6 @@ function toggleTheme() {
     localStorage.setItem("theme", isDark ? "dark" : "light");
 }
 
-// live notifications with SignalR (only runs if the user is logged in)
 function startNotifications() {
     var connection = new signalR.HubConnectionBuilder().withUrl("/notificationHub").withAutomaticReconnect().build();
 
@@ -53,7 +50,6 @@ function startNotifications() {
         box.appendChild(div);
         setTimeout(function () { div.remove(); }, 9000);
 
-        // pages can react to a live notification (the doctor dashboard reloads for new bookings)
         if (typeof onLiveNotification === "function") onLiveNotification(kind);
     });
 

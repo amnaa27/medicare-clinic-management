@@ -9,7 +9,6 @@ public static class DbSeeder
     public static async Task SeedAsync(ApplicationDbContext db, UserManager<ApplicationUser> users, RoleManager<IdentityRole> roles,
         bool seedDemoData = true, string? adminEmail = null, string? adminPassword = null)
     {
-        // uses migrations when the project has them, otherwise creates the tables directly
         if (db.Database.GetMigrations().Any()) await db.Database.MigrateAsync();
         else await db.Database.EnsureCreatedAsync();
 
@@ -35,7 +34,6 @@ public static class DbSeeder
 
         if (!seedDemoData)
         {
-            // production: no demo accounts. An admin is created only if one is configured (Seed:AdminEmail / Seed:AdminPassword)
             if (!string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword))
             {
                 await MakeUser(users, adminEmail, "Administrator", adminPassword, Roles.Admin);
@@ -49,12 +47,11 @@ public static class DbSeeder
         var omar = await AddDoctor(db, users, "dr.omar@medicare.test", "Dr. Omar Nabil", specs[1].Id, 450, "Giza", true);
         var mona = await AddDoctor(db, users, "dr.mona@medicare.test", "Dr. Mona Adel", specs[2].Id, 300, "Cairo", true);
         await AddDoctor(db, users, "dr.laila@medicare.test", "Dr. Laila Samir", specs[3].Id, 500, "Sohag", true);
-        // these two are waiting for admin approval
         await AddDoctor(db, users, "dr.ali@medicare.test", "Dr. Ali Mansour", specs[0].Id, 550, "Cairo", false);
         await AddDoctor(db, users, "dr.dina@medicare.test", "Dr. Dina Fathy", specs[1].Id, 400, "Giza", false);
 
         var omniaUser = await MakeUser(users, "patient@medicare.test", "Omnia Shazly", "Patient@123", Roles.Patient);
-        omniaUser.PhoneNumber = "+201000000000"; // demo number, put your own number here to test SMS
+        omniaUser.PhoneNumber = "+201000000000";
         await users.UpdateAsync(omniaUser);
         var omnia = new Patient { UserId = omniaUser.Id, Gender = "Female", BloodType = "O+", Allergies = "Penicillin, Pollen",
             MedicalHistory = "Mild asthma, Seasonal rhinitis", DateOfBirth = new DateTime(2005, 2, 2) };
@@ -70,7 +67,6 @@ public static class DbSeeder
         db.Patients.Add(new Patient { UserId = samiUser.Id, Gender = "Male", BloodType = "B+", DateOfBirth = new DateTime(1975, 1, 20) });
         await db.SaveChangesAsync();
 
-        // some appointments so the pages are not empty
         var today = DateTime.Today;
         var past1 = new Appointment { DoctorId = sara.Id, PatientId = omnia.Id, Start = today.AddDays(-43).AddHours(11), Status = AppointmentStatus.Completed, Type = AppointmentType.CheckUp };
         var past2 = new Appointment { DoctorId = omar.Id, PatientId = omnia.Id, Start = today.AddDays(-82).AddHours(14), Status = AppointmentStatus.Completed, Type = AppointmentType.Consultation };
@@ -108,7 +104,6 @@ public static class DbSeeder
 
     private static DateTime NextWorkDay(DateTime date)
     {
-        // clinic is closed on Fridays and Saturdays in the demo data
         while (date.DayOfWeek == DayOfWeek.Friday || date.DayOfWeek == DayOfWeek.Saturday)
         {
             date = date.AddDays(1);
@@ -131,7 +126,6 @@ public static class DbSeeder
         db.Doctors.Add(doctor);
         await db.SaveChangesAsync();
 
-        // works sunday to thursday, 9 to 4
         DayOfWeek[] days = { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday };
         foreach (var day in days)
         {

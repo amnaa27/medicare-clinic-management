@@ -1,6 +1,7 @@
 using System.Globalization;
 using MediCare.Data.Entities;
-using MediCare.Services;
+using MediCare.Services.Implementation;
+using MediCare.Services.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +33,6 @@ public class DoctorPanelController : Controller
         return doctor!;
     }
 
-    // ---------- schedule (dashboard) ----------
     public async Task<IActionResult> Index()
     {
         var doctor = await GetCurrentDoctor();
@@ -44,7 +44,6 @@ public class DoctorPanelController : Controller
         return View();
     }
 
-    // ---------- requests ----------
     public async Task<IActionResult> Requests()
     {
         var doctor = await GetCurrentDoctor();
@@ -69,7 +68,6 @@ public class DoctorPanelController : Controller
         return RedirectToAction(returnTo == "Requests" ? "Requests" : "Index");
     }
 
-    // ---------- calendar (FullCalendar: week, day and list views) ----------
     public IActionResult Calendar()
     {
         return View();
@@ -83,7 +81,6 @@ public class DoctorPanelController : Controller
         return Json(events);
     }
 
-    // ---------- patients ----------
     public async Task<IActionResult> Patients()
     {
         var doctor = await GetCurrentDoctor();
@@ -91,7 +88,6 @@ public class DoctorPanelController : Controller
         return View(patients);
     }
 
-    // quick patient info (used by the dashboard with javascript)
     [HttpGet]
     public async Task<IActionResult> PatientInfo(int id)
     {
@@ -114,7 +110,6 @@ public class DoctorPanelController : Controller
         });
     }
 
-    // ---------- working hours and vacations ----------
     public async Task<IActionResult> WorkingHours()
     {
         var doctor = await GetCurrentDoctor();
@@ -161,7 +156,6 @@ public class DoctorPanelController : Controller
         return RedirectToAction("WorkingHours");
     }
 
-    // ---------- medical records ----------
     public async Task<IActionResult> Records()
     {
         var doctor = await GetCurrentDoctor();
@@ -196,7 +190,6 @@ public class DoctorPanelController : Controller
 
         var record = await _medicalService.CreateRecordAsync(doctor.Id, appointment.PatientId, appointmentId, symptoms, diagnosis, treatment ?? "");
 
-        // upload x-rays / test results
         if (files != null)
         {
             var allowed = new[] { ".jpg", ".jpeg", ".png", ".pdf" };
@@ -223,7 +216,6 @@ public class DoctorPanelController : Controller
         return RedirectToAction("Records");
     }
 
-    // ---------- prescriptions ----------
     public async Task<IActionResult> Prescriptions()
     {
         var doctor = await GetCurrentDoctor();

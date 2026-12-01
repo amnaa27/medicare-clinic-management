@@ -3,17 +3,6 @@ using MediCare.Data.Entities;
 
 namespace MediCare.Web.Models;
 
-public class LoginViewModel
-{
-    [Required(ErrorMessage = "Please enter your email")]
-    [EmailAddress]
-    public string Email { get; set; } = "";
-
-    [Required(ErrorMessage = "Please enter your password")]
-    [DataType(DataType.Password)]
-    public string Password { get; set; } = "";
-}
-
 public class RegisterViewModel
 {
     [Required(ErrorMessage = "Name is required")]
@@ -37,29 +26,12 @@ public class RegisterViewModel
     [Display(Name = "Confirm password")]
     public string ConfirmPassword { get; set; } = "";
 
-    // Patient or Doctor
     public string Role { get; set; } = Roles.Patient;
 
-    // doctor only
+    public string VerifyChannel { get; set; } = "Email";
+
     public int? SpecializationId { get; set; }
     public string? LicenseNumber { get; set; }
     public string? City { get; set; }
     public decimal? Fee { get; set; }
-}
-
-public class ProfileViewModel
-{
-    [Required]
-    [Display(Name = "Name")]
-    public string FullName { get; set; } = "";
-    public string? Phone { get; set; }
-    [Display(Name = "Date of birth")]
-    [DataType(DataType.Date)]
-    public DateTime? DateOfBirth { get; set; }
-    public string? Gender { get; set; }
-    [Display(Name = "Blood type")]
-    public string? BloodType { get; set; }
-    public string? Allergies { get; set; }
-    [Display(Name = "Medical history")]
-    public string? MedicalHistory { get; set; }
 }

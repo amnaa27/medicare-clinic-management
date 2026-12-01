@@ -1,18 +1,8 @@
 using System.Linq.Expressions;
+using MediCare.Data.Repositories.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Data.Repositories;
-
-// generic repository - basic CRUD for any entity
-public interface IRepository<T> where T : class
-{
-    Task<T?> GetByIdAsync(int id);
-    IQueryable<T> Query();
-    Task<List<T>> ListAsync(Expression<Func<T, bool>>? filter = null);
-    Task AddAsync(T entity);
-    void Update(T entity);
-    void Remove(T entity);
-}
+namespace MediCare.Data.Repositories.Implementation;
 
 public class Repository<T> : IRepository<T> where T : class
 {

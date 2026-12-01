@@ -20,6 +20,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<ClinicSetting> ClinicSettings { get; set; }
+    public DbSet<AppointmentAudit> AppointmentAudits { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,14 +28,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<Doctor>().Property(d => d.ConsultationFee).HasColumnType("decimal(10,2)");
 
-        // SQL Server does not like multiple cascade paths, so these are Restrict
         builder.Entity<Appointment>().HasOne(a => a.Doctor).WithMany(d => d.Appointments)
             .HasForeignKey(a => a.DoctorId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<Appointment>().HasOne(a => a.Patient).WithMany(p => p.Appointments)
             .HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
 
-        // Double-booking protection at database level: one active (Pending or Confirmed = 0 or 1) appointment
-        // per doctor and start time, and per patient and start time.
         builder.Entity<Appointment>().HasIndex(a => new { a.DoctorId, a.Start })
             .IsUnique().HasFilter("[Status] IN (0, 1)");
         builder.Entity<Appointment>().HasIndex(a => new { a.PatientId, a.Start })

@@ -1,42 +1,8 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Services.Interface;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Services;
-
-public class PrescriptionLine
-{
-    public string Medication { get; set; } = "";
-    public string Dose { get; set; } = "";
-    public string Frequency { get; set; } = "";
-    public string Duration { get; set; } = "";
-}
-
-public interface IMedicalService
-{
-    // records
-    Task<MedicalRecord> CreateRecordAsync(int doctorId, int patientId, int? appointmentId, string symptoms, string diagnosis, string treatment);
-    Task<List<MedicalRecord>> GetRecordsForPatientAsync(int patientId);
-    Task<MedicalRecord?> GetRecordAsync(int id);
-    Task<List<MedicalRecord>> GetRecordsByDoctorAsync(int doctorId);
-    Task<MedicalDocument> AddDocumentAsync(int recordId, string fileName, string storedName, long size);
-    Task<MedicalDocument?> GetDocumentAsync(int id);
-    Task<List<MedicalDocument>> GetDocumentsForPatientAsync(int patientId);
-
-    // prescriptions
-    Task<Prescription> CreatePrescriptionAsync(int recordId, string? notes, List<PrescriptionLine> lines);
-    Task<List<Prescription>> GetPrescriptionsForPatientAsync(int patientId);
-    Task<List<Prescription>> GetPrescriptionsByDoctorAsync(int doctorId);
-    Task<Prescription?> GetPrescriptionAsync(int id);
-
-    // patients
-    Task CreatePatientProfileAsync(string userId);
-    Task<Patient?> GetPatientByUserIdAsync(string userId);
-    Task<Patient?> GetPatientAsync(int patientId);
-    Task<List<Patient>> GetPatientsOfDoctorAsync(int doctorId);
-    Task UpdateProfileAsync(string userId, string fullName, string? phone, DateTime? birth, string? gender, string? bloodType, string? allergies, string? history);
-    Task UpdatePreferencesAsync(string userId, bool sms, bool email, bool inApp);
-}
+namespace MediCare.Services.Implementation;
 
 public class MedicalService : IMedicalService
 {
@@ -60,11 +26,20 @@ public class MedicalService : IMedicalService
         record.TreatmentNotes = treatment;
         await _uow.MedicalRecords.AddAsync(record);
 
-        // the visit is done once the record is written
         if (appointmentId != null)
         {
             var appointment = await _uow.Appointments.GetByIdAsync(appointmentId.Value);
-            if (appointment != null && appointment.Status == AppointmentStatus.Confirmed) appointment.Status = AppointmentStatus.Completed;
+            if (appointment != null && appointment.Status == AppointmentStatus.Confirmed)
+            {
+                appointment.Status = AppointmentStatus.Completed;
+                await _uow.AppointmentAudits.AddAsync(new AppointmentAudit
+                {
+                    AppointmentId = appointment.Id,
+                    Action = "Completed",
+                    Details = "Status Confirmed -> Completed (visit record saved)",
+                    ChangedBy = "Doctor"
+                });
+            }
         }
         await _uow.SaveAsync();
         return record;

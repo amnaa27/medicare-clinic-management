@@ -1,26 +1,7 @@
 using MediCare.Data.Entities;
 
-namespace MediCare.Services;
+namespace MediCare.Services.Implementation;
 
-// Factory pattern - creates the different types of appointments
-public static class AppointmentFactory
-{
-    public static Appointment Create(AppointmentType type, int doctorId, int patientId, DateTime start, int minutes, string? notes)
-    {
-        var appointment = new Appointment();
-        appointment.DoctorId = doctorId;
-        appointment.PatientId = patientId;
-        appointment.Type = type;
-        appointment.Start = start;
-        appointment.Notes = notes ?? "";
-        appointment.Status = AppointmentStatus.Pending;
-
-        appointment.End = start.AddMinutes(minutes);
-        return appointment;
-    }
-}
-
-// Factory pattern - creates the different types of notifications
 public static class NotificationFactory
 {
     public static Notification Create(string kind, string userId, string who, DateTime when)
