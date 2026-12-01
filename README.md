@@ -199,6 +199,6 @@ dotnet ef migrations add <Name> --project MediCare.Data --startup-project MediCa
 
 <div align="center">
 
-Built with ASP.NET Core 🩺
+Built with ASP.NET Core MVC 🩺
 
 </div>
