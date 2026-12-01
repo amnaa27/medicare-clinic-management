@@ -27,9 +27,9 @@ Everything is built with a clean three-layer structure, so every part of the cod
 
 ### Patient
 
-| Login | Dashboard |
+| Login | Register |
 |:---:|:---:|
-| ![Login](docs/images/login.png) | ![Patient dashboard](docs/images/dashboard.png) |
+| ![Login](docs/images/login.png) | ![Register](docs/images/register.png) |
 
 | Find a doctor | Medical history |
 |:---:|:---:|
@@ -43,9 +43,9 @@ Everything is built with a clean three-layer structure, so every part of the cod
 
 ### Admin
 
-| Manage doctors | Reports and analytics |
+| Reports and analytics | Dark mode |
 |:---:|:---:|
-| ![Manage doctors](docs/images/photo12.png) | ![Reports and analytics](docs/images/photo14.png) |
+| ![Reports and analytics](docs/images/photo14.png) | ![Dark mode](docs/images/photo16.png) |
 
 ## 🚀 Features
 
