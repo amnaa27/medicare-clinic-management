@@ -27,29 +27,25 @@ Everything is built with a clean three-layer structure, so every part of the cod
 
 ### Patient
 
-| Login | Dashboard |
-|:---:|:---:|
-| ![Login](docs/images/01-login.png) | ![Patient dashboard](docs/images/09-p-dashboard.png) |
-
 | Find a doctor | Book an appointment |
 |:---:|:---:|
-| ![Doctors](docs/images/03-doctors.png) | ![Booking](docs/images/04-booking.png) |
+| ![Find a doctor](docs/images/photo1.png) | ![Book an appointment](docs/images/photo3.png) |
 
 | My appointments | Medical history |
 |:---:|:---:|
-| ![Appointments](docs/images/05-appointments.png) | ![Medical history](docs/images/06-medical-history.png) |
+| ![My appointments](docs/images/photo2.png) | ![Medical history](docs/images/photo5.png) |
 
 ### Doctor
 
 | Today's schedule | Calendar |
 |:---:|:---:|
-| ![Doctor dashboard](docs/images/08-d-dashboard.png) | ![Calendar](docs/images/13-d-calendar.png) |
+| ![Today's schedule](docs/images/photo8.png) | ![Calendar](docs/images/photo11.png) |
 
 ### Admin
 
 | Manage doctors | Reports and analytics |
 |:---:|:---:|
-| ![Manage doctors](docs/images/16-a-doctors.png) | ![Admin dashboard](docs/images/11-a-dashboard.png) |
+| ![Manage doctors](docs/images/photo12.png) | ![Reports and analytics](docs/images/photo14.png) |
 
 ## 🚀 Features
 
