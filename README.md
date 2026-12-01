@@ -6,9 +6,9 @@
 
 Book appointments, manage doctors and patients, keep medical records, and follow everything live.
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-C9A45C?logo=dotnet&logoColor=C9A45C&labelColor=1B2A5C)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-C9A45C?labelColor=1B2A5C)
 ![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-C9A45C?labelColor=1B2A5C)
-![EF Core](https://img.shields.io/badge/EF%20Core-8-C9A45C?labelColor=1B2A5C)
+![Entity Framework Core](https://img.shields.io/badge/Entity%20Framework%20Core-10-C9A45C?labelColor=1B2A5C)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-C9A45C?logo=microsoftsqlserver&logoColor=C9A45C&labelColor=1B2A5C)
 ![SignalR](https://img.shields.io/badge/SignalR-live-C9A45C?labelColor=1B2A5C)
 ![Tests](https://img.shields.io/badge/tests-18%20passing-C9A45C?labelColor=1B2A5C)
@@ -101,8 +101,8 @@ MediCare
 
 | Area | Technology |
 |---|---|
-| Framework | ASP.NET Core MVC, .NET 8 |
-| Database | SQL Server (LocalDB), Entity Framework Core 8 with migrations |
+| Framework | ASP.NET Core MVC, .NET 10 |
+| Database | SQL Server (LocalDB), Entity Framework Core 10 with migrations |
 | Authentication | ASP.NET Core Identity with roles |
 | Live updates | SignalR |
 | Reports | QuestPDF (PDF), ClosedXML (Excel), Chart.js |
@@ -112,7 +112,7 @@ MediCare
 
 ## ▶️ Getting started
 
-**You need:** the .NET 8 SDK and SQL Server LocalDB (it comes with Visual Studio).
+**You need:** the .NET 10 SDK and SQL Server LocalDB (it comes with Visual Studio).
 
 ```bash
 git clone https://github.com/amnaa27/medicare-clinic-management.git
