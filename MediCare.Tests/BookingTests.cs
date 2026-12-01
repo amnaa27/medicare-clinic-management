@@ -5,6 +5,7 @@ using MediCare.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using MediCare.Services.Implementation;
+using MediCare.Data.Repositories.UnitOfWork.UnitOfWork;
 
 namespace MediCare.Tests;
 
