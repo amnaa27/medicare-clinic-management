@@ -6,12 +6,12 @@
 
 Book appointments, manage doctors and patients, keep medical records, and follow everything live.
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)
-![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-5C2D91)
-![EF Core](https://img.shields.io/badge/EF%20Core-8-0A66C2)
-![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-CC2927?logo=microsoftsqlserver&logoColor=white)
-![SignalR](https://img.shields.io/badge/SignalR-live-0F9D58)
-![Tests](https://img.shields.io/badge/tests-18%20passing-2EA44F)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-C9A45C?logo=dotnet&logoColor=C9A45C&labelColor=1B2A5C)
+![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-C9A45C?labelColor=1B2A5C)
+![EF Core](https://img.shields.io/badge/EF%20Core-8-C9A45C?labelColor=1B2A5C)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-C9A45C?logo=microsoftsqlserver&logoColor=C9A45C&labelColor=1B2A5C)
+![SignalR](https://img.shields.io/badge/SignalR-live-C9A45C?labelColor=1B2A5C)
+![Tests](https://img.shields.io/badge/tests-18%20passing-C9A45C?labelColor=1B2A5C)
 
 </div>
 
@@ -27,19 +27,19 @@ Everything is built with a clean three-layer structure, so every part of the cod
 
 ### Patient
 
-| Find a doctor | Book an appointment |
+| Login | Dashboard |
 |:---:|:---:|
-| ![Find a doctor](docs/images/photo1.png) | ![Book an appointment](docs/images/photo3.png) |
+| ![Login](docs/images/login.png) | ![Patient dashboard](docs/images/dashboard.png) |
 
-| My appointments | Medical history |
+| Find a doctor | Medical history |
 |:---:|:---:|
-| ![My appointments](docs/images/photo2.png) | ![Medical history](docs/images/photo5.png) |
+| ![Find a doctor](docs/images/photo1.png) | ![Medical history](docs/images/photo5.png) |
 
 ### Doctor
 
-| Today's schedule | Calendar |
+| Today's schedule | New medical record |
 |:---:|:---:|
-| ![Today's schedule](docs/images/photo8.png) | ![Calendar](docs/images/photo11.png) |
+| ![Today's schedule](docs/images/photo8.png) | ![New medical record](docs/images/photo10.png) |
 
 ### Admin
 
