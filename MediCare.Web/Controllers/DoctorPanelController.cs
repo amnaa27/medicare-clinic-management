@@ -11,9 +11,9 @@ namespace MediCare.Web.Controllers;
 [Authorize(Roles = Roles.Doctor)]
 public class DoctorPanelController : Controller
 {
-    private readonly IDoctorService _doctorService;
-    private readonly IAppointmentService _appointmentService;
-    private readonly IMedicalService _medicalService;
+	private readonly IDoctorService _doctorService;
+	private readonly IAppointmentService _appointmentService;
+	private readonly IMedicalService _medicalService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
 

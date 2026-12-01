@@ -14,8 +14,8 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IDoctorService _doctorService;
     private readonly IMedicalService _medicalService;
-    private readonly ISmsSender _sms;
-    private readonly IEmailSender _email;
+	private readonly ISmsSender _sms;
+	private readonly IEmailSender _email;
     private readonly IConfiguration _config;
 
     public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,

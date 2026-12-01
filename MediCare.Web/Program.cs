@@ -1,6 +1,7 @@
 using MediCare.Data;
 using MediCare.Data.Entities;
 using MediCare.Data.Repositories.UnitOfWork;
+using MediCare.Data.Repositories.UnitOfWork.UnitOfWork;
 using MediCare.Services;
 using MediCare.Services.Implementation;
 using MediCare.Services.Interface;
@@ -8,6 +9,7 @@ using MediCare.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,7 +59,7 @@ builder.Services.AddScoped<ISmsSender, TwilioSmsSender>();
 if (!string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
     builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 else
-    builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
+	builder.Services.AddScoped<IEmailSender, MediCare.Services.SendGridEmailSender>();
 
 builder.Services.AddHostedService<ReminderBackgroundService>();
 

@@ -10,7 +10,7 @@ namespace MediCare.Web.Controllers;
 [Authorize(Roles = Roles.Patient)]
 public class AppointmentsController : Controller
 {
-    private readonly IAppointmentService _appointmentService;
+	private readonly IAppointmentService _appointmentService;
     private readonly IDoctorService _doctorService;
     private readonly IMedicalService _medicalService;
     private readonly UserManager<ApplicationUser> _userManager;

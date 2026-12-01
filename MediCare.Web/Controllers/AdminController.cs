@@ -8,8 +8,8 @@ namespace MediCare.Web.Controllers;
 [Authorize(Roles = Roles.Admin)]
 public class AdminController : Controller
 {
-    private readonly IAdminService _adminService;
-    private readonly IAppointmentService _appointmentService;
+	private readonly IAdminService _adminService;
+	private readonly IAppointmentService _appointmentService;
     private readonly IReportService _reportService;
 
     private const int PageSize = 20;
